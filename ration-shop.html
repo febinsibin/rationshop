@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ration Shop Manager</title>
+<style>
+:root{--bg:#0e1512;--s:#16211c;--s2:#1f2d26;--bd:#2b3d34;--tx:#eef3ef;--mu:#93a89c;--ac:#f2b441;--gr:#3ecf8e;--rd:#ff6b6b;--bl:#6cb6ff}
+*{box-sizing:border-box;font-family:'Segoe UI','Noto Sans Malayalam',system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--tx);padding:14px;line-height:1.5}
+.wrap{max-width:1200px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--bd)}
+h1{margin:0;font-size:1.4rem;color:var(--ac)}header p{margin:2px 0 0;color:var(--mu);font-size:.82rem}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px}
+.tab{background:var(--s);color:var(--mu);border:1px solid var(--bd);padding:9px 14px;border-radius:8px;white-space:nowrap}
+.tab.on{background:var(--ac);color:#17110a;border-color:var(--ac)}
+.panel{display:none}.panel.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--s);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:14px}
+.kpis .card{margin:0}
+.card h2{margin:0 0 12px;font-size:1rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.kl{font-size:.75rem;color:var(--mu)}.kv{font-size:1.45rem;font-weight:700}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin-bottom:12px}
+.f{display:flex;flex-direction:column;gap:3px}.f label{font-size:.75rem;color:var(--mu)}
+input,select{width:100%;padding:9px 10px;border-radius:6px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:.9rem}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+button{padding:9px 13px;border-radius:6px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font-weight:600;font-size:.88rem;cursor:pointer}
+button.p{background:var(--ac);color:#17110a;border:0}
+button.sm{padding:4px 9px;font-size:.78rem}
+button.d{color:var(--rd);border-color:#5a2c2c;background:#2a1717}
+button.g{background:var(--gr);color:#07150e;border:0}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{color:var(--mu);font-weight:600}td.n,th.n{text-align:right}
+tfoot td{font-weight:700;border-top:2px solid var(--bd)}
+.b{padding:2px 8px;border-radius:99px;font-size:.76rem;font-weight:600}
+.ok{background:#12372a;color:var(--gr)}.bad{background:#3a1d1d;color:var(--rd)}.am{background:#3b2f10;color:var(--ac)}
+.empty{color:var(--mu);text-align:center;padding:18px!important;white-space:normal}
+.bar{display:grid;grid-template-columns:80px 1fr 90px;gap:10px;align-items:center;font-size:.84rem;margin:7px 0}
+.tr{background:var(--bg);height:12px;border-radius:6px;overflow:hidden}.fl{background:var(--bl);height:100%}.bar.sel .fl{background:var(--ac)}
+pre{background:var(--bg);border:1px solid var(--bd);padding:12px;border-radius:8px;overflow-x:auto;font-size:.8rem;color:var(--bl)}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--gr);color:#07150e;padding:10px 16px;border-radius:8px;font-weight:600;display:none;z-index:9}
+.toast.err{background:var(--rd);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.chip{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;font-size:.82rem}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:99;display:flex;align-items:center;justify-content:center;padding:20px}
+.lockbox{background:var(--s);border:1px solid var(--bd);border-radius:12px;padding:26px;width:100%;max-width:360px;text-align:center}
+.lockbox h2{margin:0 0 6px;color:var(--ac);font-size:1.25rem}.lockbox p{margin:0 0 16px;color:var(--mu);font-size:.85rem}
+.lockbox input{text-align:center;font-size:1.1rem;letter-spacing:.2em;margin-bottom:12px}
+#lock-err{color:var(--rd);font-size:.85rem;margin-top:10px;display:none}
+@media print{#lock{display:none!important}.tabs,.row,.fg,button{display:none!important}body{background:#fff;color:#000}.panel{display:block!important}.card{border-color:#999;background:#fff}}
+</style>
+</head>
+<body>
+<div id="lock"><div class="lockbox"><h2>Ration Shop locked</h2><p>Enter your protection key to open the dashboard.</p>
+<input type="password" id="unlock-in" inputmode="numeric" autocomplete="off" placeholder="••••" onkeydown="if(event.key==='Enter')unlock()">
+<button class="p" style="width:100%" onclick="unlock()">Unlock</button><div id="lock-err">Wrong key. Try again.</div></div></div>
+<div class="wrap" id="app" style="display:none">
+<header>
+  <div><h1>Ration Shop Manager</h1><p>Stock, bill check, kuri (കുറി), credit (പറ്റ്), daily income &amp; expense (വരവ് / ചെലവ്)</p></div>
+  <div class="row">
+    <button onclick="exportCSV()">Export CSV</button>
+    <button onclick="backupJSON()">Backup</button>
+    <button onclick="document.getElementById('restore').click()">Restore</button>
+    <button onclick="window.print()">Print</button>
+    <button class="d" onclick="lockApp()">Lock</button>
+    <input type="file" id="restore" accept=".json" hidden onchange="restoreJSON(event)">
+  </div>
+</header>
+
+<nav class="tabs" id="tabs"></nav>
+
+<section id="dashboard" class="panel on">
+  <div class="kpis">
+    <div class="card"><div class="kl">Sales this month</div><div class="kv" id="k-sales" style="color:var(--ac)"></div></div>
+    <div class="card"><div class="kl">Today's income</div><div class="kv" id="k-ti" style="color:var(--gr)"></div></div>
+    <div class="card"><div class="kl">Today's expense</div><div class="kv" id="k-te" style="color:var(--rd)"></div></div>
+    <div class="card"><div class="kl">Cash balance (all days)</div><div class="kv" id="k-net"></div></div>
+    <div class="card"><div class="kl">Pending credit (പറ്റ്)</div><div class="kv" id="k-cred" style="color:var(--ac)"></div></div>
+    <div class="card"><div class="kl">Bill variance (paid − billed)</div><div class="kv" id="k-diff"></div></div>
+    <div class="card"><div class="kl">Kuri paid this month</div><div class="kv" id="k-kuri"></div></div>
+    <div class="card"><div class="kl">Low stock items</div><div class="kv" id="k-low"></div></div>
+  </div>
+  <div class="card">
+    <h2><span>Monthly sales</span><input type="month" id="fmonth" style="width:auto" onchange="render()"></h2>
+    <div id="chart"></div>
+  </div>
+  <div class="card">
+    <h2>Stock summary</h2>
+    <div class="tw"><table><thead><tr><th>Commodity</th><th class="n">Received</th><th class="n">Sold</th><th class="n">Balance</th><th class="n">Sales this month</th></tr></thead><tbody id="stock-sum"></tbody></table></div>
+  </div>
+  <div class="card">
+    <h2>Add stock / sales entry</h2>
+    <div class="fg">
+      <div class="f"><label>Entry type</label><select id="s-type"><option value="in">Stock received (സ്റ്റോക്ക് വന്നത്)</option><option value="sale">Sold / issued (വിൽപ്പന)</option></select></div>
+      <div class="f"><label>Commodity</label><select id="s-item"></select></div>
+      <div class="f"><label>Quantity (Kg / L)</label><input type="number" id="s-qty" min="0" step="any"></div>
+      <div class="f"><label>Sales value (₹, for sales)</label><input type="number" id="s-amt" min="0" step="any"></div>
+      <div class="f"><label>Date</label><input type="date" id="s-date"></div>
+      <div class="f"><label><input type="checkbox" id="s-cash" style="width:auto"> Also add to daily income</label></div>
+      <button class="p" onclick="addStock()">Save entry</button>
+    </div>
+    <div class="tw"><table><thead><tr><th>Date</th><th>Type</th><th>Commodity</th><th class="n">Qty</th><th class="n">Sales (₹)</th><th></th></tr></thead><tbody id="stock-log"></tbody></table></div>
+  </div>
+</section>
+
+<section id="bills" class="panel">
+  <div class="card">
+    <h2>Paid amount vs. invoice (ബിൽ താരതമ്യം)</h2>
+    <div class="fg">
+      <div class="f"><label>Commodity</label><select id="b-item"></select></div>
+      <div class="f"><label>Payment date (കാശ് അടച്ച തീയതി)</label><input type="date" id="b-pd"></div>
+      <div class="f"><label>Arrival date (സാധനം വന്ന തീയതി)</label><input type="date" id="b-ad"></div>
+      <div class="f"><label>Amount paid (₹)</label><input type="number" id="b-paid" min="0" step="any"></div>
+      <div class="f"><label>Billed amount (₹)</label><input type="number" id="b-bill" min="0" step="any"></div>
+      <button class="p" onclick="addBill()">Compare &amp; save</button>
+    </div>
+    <div class="tw"><table><thead><tr><th>Commodity</th><th>Paid on</th><th>Arrived</th><th class="n">Paid</th><th class="n">Billed</th><th>Result</th><th></th></tr></thead><tbody id="bill-body"></tbody><tfoot id="bill-foot"></tfoot></table></div>
+  </div>
+</section>
+
+<section id="kuri" class="panel">
+  <div class="card">
+    <h2>Kuri / chitty payments (സ്നേഹസ്പർശം &amp; മറ്റു കുറികൾ)</h2>
+    <div class="fg">
+      <div class="f"><label>Scheme name</label><input type="text" id="k-name" placeholder="e.g. Snehasparsham"></div>
+      <div class="f"><label>Payment date</label><input type="date" id="k-date"></div>
+      <div class="f"><label>Amount paid (₹)</label><input type="number" id="k-amt" min="0" step="any"></div>
+      <div class="f"><label>Installment / notes</label><input type="text" id="k-note" placeholder="e.g. Month 4"></div>
+      <div class="f"><label><input type="checkbox" id="k-cash" style="width:auto"> Also add to daily expense</label></div>
+      <button class="p" onclick="addKuri()">Save kuri</button>
+    </div>
+    <div class="chips" id="kuri-chips"></div>
+    <div class="tw"><table><thead><tr><th>Scheme</th><th>Date</th><th class="n">Amount</th><th>Notes</th><th></th></tr></thead><tbody id="kuri-body"></tbody></table></div>
+  </div>
+</section>
+
+<section id="credit" class="panel">
+  <div class="card">
+    <h2>Customer credit ledger (പറ്റ് കണക്ക്)</h2>
+    <div class="fg">
+      <div class="f"><label>Customer name</label><input type="text" id="c-name" list="c-list"><datalist id="c-list"></datalist></div>
+      <div class="f"><label>Items taken</label><input type="text" id="c-items" placeholder="e.g. Rice 10 Kg, Sugar"></div>
+      <div class="f"><label>Amount (₹)</label><input type="number" id="c-amt" min="0" step="any"></div>
+      <div class="f"><label>Date</label><input type="date" id="c-date"></div>
+      <button class="p" onclick="addCredit()">Add credit</button>
+    </div>
+    <div class="chips" id="cred-chips"></div>
+    <div class="tw"><table><thead><tr><th>Customer</th><th>Items</th><th>Date</th><th class="n">Pending</th><th></th></tr></thead><tbody id="cred-body"></tbody></table></div>
+  </div>
+</section>
+
+<section id="cashbook" class="panel">
+  <div class="kpis">
+    <div class="card"><div class="kl">Income (വരവ്) — selection</div><div class="kv" id="c-inc" style="color:var(--gr)"></div></div>
+    <div class="card"><div class="kl">Expense (ചെലവ്) — selection</div><div class="kv" id="c-exp" style="color:var(--rd)"></div></div>
+    <div class="card"><div class="kl">Net — selection</div><div class="kv" id="c-net"></div></div>
+  </div>
+  <div class="card">
+    <h2><span>Daily income &amp; expense</span>
+      <span class="row"><input type="date" id="cb-f" style="width:auto" onchange="render()"><button onclick="setF(today())">Today</button><button onclick="setF('')">Show all</button></span></h2>
+    <div class="fg">
+      <div class="f"><label>Type</label><select id="cb-type"><option value="Income">Income (വരവ്)</option><option value="Expense">Expense (ചെലവ്)</option></select></div>
+      <div class="f"><label>Date</label><input type="date" id="cb-date"></div>
+      <div class="f"><label>Description</label><input type="text" id="cb-desc" placeholder="e.g. Counter cash, unloading, tea"></div>
+      <div class="f"><label>Amount (₹)</label><input type="number" id="cb-amt" min="0" step="any"></div>
+      <button class="p" onclick="addCash()">Save entry</button>
+    </div>
+    <div class="tw"><table><thead><tr><th>Date</th><th>Type</th><th>Description</th><th class="n">Income</th><th class="n">Expense</th><th></th></tr></thead><tbody id="cb-body"></tbody></table></div>
+  </div>
+</section>
+
+<section id="sheets" class="panel">
+  <div class="card">
+    <h2>Protection key (സുരക്ഷാ പാസ്‌വേഡ്)</h2>
+    <p style="color:var(--mu);font-size:.88rem">Default key is <b>8089</b>. Change it here. If you use Google Sheets, update <code>SECRET_KEY</code> in the Apps Script to match.</p>
+    <div class="fg">
+      <div class="f"><label>Current key</label><input type="password" id="old-key" autocomplete="off"></div>
+      <div class="f"><label>New key (at least 4 characters)</label><input type="password" id="new-key" autocomplete="off"></div>
+      <button class="p" onclick="changeKey()">Change key</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Google Sheets sync</h2>
+    <p style="color:var(--mu);font-size:.88rem">New entries are sent to a separate tab per module. Deletions are not synced; edit those in the sheet. Sync status: <b id="sync-state"></b></p>
+    <div class="fg">
+      <div class="f" style="grid-column:span 2"><label>Apps Script web app URL</label><input type="url" id="sheet-url" placeholder="https://script.google.com/macros/s/.../exec"></div>
+      <button class="p" onclick="saveUrl()">Save URL</button>
+      <button onclick="testSheet()">Send test row</button>
+    </div>
+    <ol style="color:var(--mu);font-size:.88rem;padding-left:20px">
+      <li>Open a new Google Sheet, then <b>Extensions → Apps Script</b>.</li>
+      <li>Paste the code below and save.</li>
+      <li><b>Deploy → New deployment → Web app</b>, access: <b>Anyone</b>.</li>
+      <li>Paste the web app URL above and save.</li>
+    </ol>
+<pre>function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var p = JSON.parse(e.postData.contents);
+  var SECRET_KEY = "8089"; // must match the key in the app
+  if (p.secretKey !== SECRET_KEY) {
+    return ContentService.createTextOutput('{"status":"unauthorized"}');
+  }
+  var sh = ss.getSheetByName(p.module) || ss.insertSheet(p.module);
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(["Logged", "Entry date", "Item / name", "Details", "Amount 1", "Amount 2", "Difference"]);
+  }
+  sh.appendRow([new Date(), p.date, p.title, p.details, p.val1, p.val2, p.diff]);
+  return ContentService.createTextOutput('{"status":"ok"}')
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+  </div>
+</section>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const ITEMS=[['Boiled Rice (പുഴുക്കലരി)','Kg'],['Raw Rice (പച്ചരി)','Kg'],['Matta (മട്ട അരി)','Kg'],['Kerosene (മണ്ണെണ്ണ)','L'],['Wheat (ഗോതമ്പ്)','Kg'],['Atta (ആട്ടപ്പൊടി)','Kg'],['Sugar (പഞ്ചസാര)','Kg']];
+const TABS=[['dashboard','Dashboard & stock'],['bills','Bill check'],['kuri','Kuri'],['credit','Credit (പറ്റ്)'],['cashbook','Income & expense'],['sheets','Google Sheets']];
+const LOW=20;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const inr=n=>'₹'+(+n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sgn=n=>(n>0?'+':n<0?'−':'')+inr(Math.abs(n));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const empty=(c,m)=>`<tr><td colspan="${c}" class="empty">${m}</td></tr>`;
+
+function load(){
+  try{const v=JSON.parse(localStorage.getItem('ration_shop_v5'));if(v)return fill(v)}catch(e){}
+  try{ // migrate v4
+    const o=JSON.parse(localStorage.getItem('ration_shop_v4'));
+    if(o){const d=fill({bills:o.bills,kuris:o.kuris,credits:o.credits,cashbook:o.cashbook,sheetUrl:o.sheetUrl});
+      (o.stocks||[]).forEach(s=>{const item=ITEMS.find(i=>i[0].replace(/\s+/g,' ')===String(s.item).replace(/\s+/g,' '));if(!item)return;
+        if(s.open>0)d.stock.push({id:uid(),type:'in',item:item[0],qty:s.open,amt:0,date:s.date});
+        if(s.used>0||s.sales>0)d.stock.push({id:uid(),type:'sale',item:item[0],qty:s.used,amt:s.sales,date:s.date})});
+      return d}
+  }catch(e){}
+  return fill({});
+}
+function fill(d){const o={stock:[],bills:[],kuris:[],credits:[],cashbook:[],sheetUrl:'',...d};if(!o.protectionKey||o.protectionKey==='1234')o.protectionKey='8089';return o}
+let db=load();
+
+function toast(m,err){const t=$('toast');t.textContent=m;t.className='toast'+(err?' err':'');t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2400)}
+function save(){try{localStorage.setItem('ration_shop_v5',JSON.stringify(db))}catch(e){toast('Could not save: browser storage is full or blocked',1)}render()}
+function sync(module,date,title,details,v1,v2,diff){
+  if(!db.sheetUrl)return;
+  fetch(db.sheetUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({secretKey:db.protectionKey,module,date,title,details,val1:v1,val2:v2,diff})}).catch(()=>toast('Sheet sync failed. Check your connection',1));
+}
+function need(ok,msg){if(!ok)toast(msg,1);return ok}
+
+// protection key
+function showApp(on){$('lock').style.display=on?'none':'flex';$('app').style.display=on?'block':'none'}
+function unlock(){
+  if($('unlock-in').value===db.protectionKey){$('unlock-in').value='';$('lock-err').style.display='none';try{sessionStorage.setItem('rs_ok','1')}catch(e){}showApp(true);idle()}
+  else{$('lock-err').style.display='block';$('unlock-in').select()}
+}
+function lockApp(){try{sessionStorage.removeItem('rs_ok')}catch(e){}showApp(false);$('unlock-in').focus()}
+function changeKey(){
+  const o=$('old-key').value,n=$('new-key').value.trim();
+  if(!need(o===db.protectionKey,'Current key is incorrect'))return;
+  if(!need(n.length>=4,'New key must be at least 4 characters'))return;
+  db.protectionKey=n;$('old-key').value='';$('new-key').value='';save();toast('Protection key changed. Update SECRET_KEY in Apps Script too');
+}
+let idleT;function idle(){clearTimeout(idleT);idleT=setTimeout(lockApp,5*60*1000)}
+['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if($('app').style.display!=='none')idle()}));
+try{if(sessionStorage.getItem('rs_ok')==='1'){showApp(true);idle()}else $('unlock-in').focus()}catch(e){$('unlock-in').focus()}
+
+// tabs & selects
+$('tabs').innerHTML=TABS.map((t,i)=>`<button class="tab${i?'':' on'}" data-t="${t[0]}">${t[1]}</button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;
+  document.querySelectorAll('.panel,.tab').forEach(x=>x.classList.remove('on'));$(b.dataset.t).classList.add('on');b.classList.add('on')};
+const opts=ITEMS.map(i=>`<option value="${esc(i[0])}">${esc(i[0])}</option>`).join('');
+$('s-item').innerHTML=opts;$('b-item').innerHTML=opts;
+['s-date','b-pd','b-ad','k-date','c-date','cb-date'].forEach(id=>$(id).value=today());
+$('fmonth').value=today().slice(0,7);$('cb-f').value=today();
+function setF(v){$('cb-f').value=v;render()}
+
+// actions
+function addStock(){
+  const type=$('s-type').value,item=$('s-item').value,qty=+$('s-qty').value,amt=+$('s-amt').value||0,date=$('s-date').value||today();
+  if(!need(qty>0,'Enter a quantity greater than 0'))return;
+  if(type==='sale'){const bal=balance(item);if(qty>bal&&!confirm(`Only ${bal} in stock. Record this sale anyway?`))return}
+  db.stock.push({id:uid(),type,item,qty,amt:type==='sale'?amt:0,date});
+  const unit=ITEMS.find(i=>i[0]===item)[1];
+  sync(type==='sale'?'Stock_Sales':'Stock_Received',date,item,`${qty} ${unit}`,qty,amt,0);
+  if(type==='sale'&&amt>0&&$('s-cash').checked){db.cashbook.push({id:uid(),type:'Income',date,desc:'Sales - '+item,amt});sync('Daily_Cashbook',date,'Sales - '+item,'Income',amt,0,amt)}
+  $('s-qty').value='';$('s-amt').value='';save();toast('Stock entry saved');
+}
+function addBill(){
+  const item=$('b-item').value,paidDate=$('b-pd').value,arrDate=$('b-ad').value,paid=+$('b-paid').value,actual=+$('b-bill').value;
+  if(!need(paid>0||actual>0,'Enter the paid and billed amounts'))return;
+  const diff=paid-actual;db.bills.push({id:uid(),item,paidDate,arrDate,paid,actual,diff});
+  sync('Bill_Comparison',paidDate,item,'Arrived: '+arrDate,paid,actual,diff);
+  $('b-paid').value='';$('b-bill').value='';save();toast(diff===0?'Bill matches payment':'Mismatch of '+inr(Math.abs(diff))+' saved',diff!==0);
+}
+function addKuri(){
+  const name=$('k-name').value.trim(),date=$('k-date').value||today(),amt=+$('k-amt').value,note=$('k-note').value.trim();
+  if(!need(name&&amt>0,'Enter the scheme name and amount'))return;
+  db.kuris.push({id:uid(),name,date,amt,note});sync('Kuri_Payments',date,name,note,0,amt,-amt);
+  if($('k-cash').checked){db.cashbook.push({id:uid(),type:'Expense',date,desc:'Kuri - '+name,amt});sync('Daily_Cashbook',date,'Kuri - '+name,'Expense',0,amt,-amt)}
+  $('k-amt').value='';$('k-note').value='';save();toast('Kuri payment saved');
+}
+function addCredit(){
+  const name=$('c-name').value.trim(),items=$('c-items').value.trim(),amt=+$('c-amt').value,date=$('c-date').value||today();
+  if(!need(name&&amt>0,'Enter the customer name and amount'))return;
+  db.credits.push({id:uid(),name,items,amt,date});sync('Customer_Credit',date,name,items,amt,0,amt);
+  $('c-name').value='';$('c-items').value='';$('c-amt').value='';save();toast('Credit added');
+}
+function payCredit(id,full){
+  const c=db.credits.find(x=>x.id===id);if(!c)return;
+  let paid=c.amt;
+  if(!full){const v=prompt(`Amount paid by ${c.name} (due ${inr(c.amt)}):`);if(v===null)return;paid=+v;
+    if(!need(paid>0&&paid<=c.amt,'Enter an amount between 1 and the pending amount'))return}
+  db.cashbook.push({id:uid(),type:'Income',date:today(),desc:'Credit repayment - '+c.name,amt:paid});
+  sync('Daily_Cashbook',today(),'Credit repayment - '+c.name,'Income',paid,0,paid);
+  c.amt-=paid;if(c.amt<=0.0001)db.credits=db.credits.filter(x=>x.id!==id);
+  save();toast('Received '+inr(paid)+' (added to income)');
+}
+function addCash(){
+  const type=$('cb-type').value,date=$('cb-date').value||today(),desc=$('cb-desc').value.trim(),amt=+$('cb-amt').value;
+  if(!need(desc&&amt>0,'Enter a description and amount'))return;
+  db.cashbook.push({id:uid(),type,date,desc,amt});
+  const i=type==='Income'?amt:0,e=type==='Expense'?amt:0;sync('Daily_Cashbook',date,desc,type,i,e,i-e);
+  $('cb-desc').value='';$('cb-amt').value='';$('cb-f').value=date;save();toast(type+' saved');
+}
+function del(col,id){if(!confirm('Delete this record?'))return;db[col]=db[col].filter(x=>x.id!==id);save();toast('Record deleted')}
+function saveUrl(){const u=$('sheet-url').value.trim();if(u&&!/^https:\/\/script\.google\.com\//.test(u))return toast('Use the Apps Script web app URL (starts with https://script.google.com)',1);db.sheetUrl=u;save();toast(u?'Sheet URL saved':'Sync turned off')}
+function testSheet(){if(!db.sheetUrl)return toast('Save the web app URL first',1);sync('Test',today(),'Test row','Connection test',1,1,0);toast('Test row sent. Check your sheet')}
+
+// data
+function balance(item){return sum(db.stock.filter(s=>s.item===item),s=>s.type==='in'?s.qty:-s.qty)}
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function exportCSV(){
+  const r=[['Module','Date','Name/Item','Details','Amount 1','Amount 2','Net/Diff']];
+  db.stock.forEach(s=>r.push([s.type==='in'?'StockReceived':'StockSale',s.date,s.item,s.qty,s.type==='in'?s.qty:0,s.amt,s.amt]));
+  db.bills.forEach(b=>r.push(['Bill',b.paidDate,b.item,'Arrived '+b.arrDate,b.paid,b.actual,b.diff]));
+  db.kuris.forEach(k=>r.push(['Kuri',k.date,k.name,k.note,0,k.amt,-k.amt]));
+  db.credits.forEach(c=>r.push(['Credit',c.date,c.name,c.items,c.amt,0,c.amt]));
+  db.cashbook.forEach(c=>{const i=c.type==='Income'?c.amt:0,e=c.type==='Expense'?c.amt:0;r.push(['Cashbook',c.date,c.desc,c.type,i,e,i-e])});
+  const csv=r.map(x=>x.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  download(`ration-shop-${today()}.csv`,new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+}
+function backupJSON(){download(`ration-shop-backup-${today()}.json`,new Blob([JSON.stringify(db,null,2)],{type:'application/json'}))}
+function restoreJSON(e){
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.cashbook)&&!Array.isArray(d.stock))throw 0;
+    if(!confirm('Replace all current data with this backup?'))return;db=fill(d);save();toast('Backup restored')}catch(x){toast('That file is not a valid backup',1)}};
+  r.readAsText(f);e.target.value='';
+}
+
+// render
+function render(){
+  $('sheet-url').value=db.sheetUrl||'';$('sync-state').textContent=db.sheetUrl?'Connected':'Off (data stays on this device)';
+  const month=$('fmonth').value||today().slice(0,7),fd=$('cb-f').value,t=today();
+  const byDate=(a,b)=>b.date.localeCompare(a.date);
+  const sales=db.stock.filter(s=>s.type==='sale');
+  const monthSales=sum(sales.filter(s=>s.date.startsWith(month)),s=>s.amt);
+
+  // stock summary
+  let low=0;
+  $('stock-sum').innerHTML=ITEMS.map(([n,u])=>{
+    const rows=db.stock.filter(s=>s.item===n),inn=sum(rows.filter(s=>s.type==='in'),s=>s.qty),out=sum(rows.filter(s=>s.type==='sale'),s=>s.qty),bal=inn-out;
+    if(bal<=LOW)low++;
+    return `<tr><td><b>${esc(n)}</b></td><td class="n">${inn} ${u}</td><td class="n">${out} ${u}</td><td class="n"><span class="b ${bal<0?'bad':bal<=LOW?'am':'ok'}">${bal} ${u}</span></td><td class="n">${inr(sum(rows.filter(s=>s.type==='sale'&&s.date.startsWith(month)),s=>s.amt))}</td></tr>`}).join('');
+  $('stock-log').innerHTML=db.stock.slice().sort(byDate).slice(0,50).map(s=>`<tr><td>${s.date}</td><td><span class="b ${s.type==='in'?'ok':'am'}">${s.type==='in'?'Received':'Sold'}</span></td><td>${esc(s.item)}</td><td class="n">${s.qty}</td><td class="n">${s.type==='sale'?inr(s.amt):'-'}</td><td><button class="sm d" onclick="del('stock','${s.id}')">Delete</button></td></tr>`).join('')||empty(6,'No stock entries yet. Add received stock first, then record sales.');
+
+  // chart
+  const mt={};sales.forEach(s=>{const m=s.date.slice(0,7);mt[m]=(mt[m]||0)+s.amt});mt[month]=mt[month]||0;
+  const ms=Object.keys(mt).sort().slice(-12),mx=Math.max(...ms.map(m=>mt[m]),1);
+  $('chart').innerHTML=ms.map(m=>`<div class="bar${m===month?' sel':''}"><span>${m}</span><div class="tr"><div class="fl" style="width:${Math.round(mt[m]/mx*100)}%"></div></div><b>₹${mt[m].toFixed(0)}</b></div>`).join('');
+
+  // bills
+  $('bill-body').innerHTML=db.bills.slice().sort((a,b)=>b.paidDate.localeCompare(a.paidDate)).map(b=>`<tr><td>${esc(b.item)}</td><td>${b.paidDate}</td><td>${b.arrDate}</td><td class="n">${inr(b.paid)}</td><td class="n">${inr(b.actual)}</td><td><span class="b ${b.diff===0?'ok':'bad'}">${b.diff===0?'Matched':b.diff>0?'Overpaid '+inr(b.diff):'Short '+inr(-b.diff)}</span></td><td><button class="sm d" onclick="del('bills','${b.id}')">Delete</button></td></tr>`).join('')||empty(7,'No bills compared yet.');
+  const diff=sum(db.bills,b=>b.diff);
+  $('bill-foot').innerHTML=db.bills.length?`<tr><td colspan="3">Total</td><td class="n">${inr(sum(db.bills,b=>b.paid))}</td><td class="n">${inr(sum(db.bills,b=>b.actual))}</td><td colspan="2">${sgn(diff)}</td></tr>`:'';
+
+  // kuri
+  const kt={};db.kuris.forEach(k=>kt[k.name]=(kt[k.name]||0)+k.amt);
+  $('kuri-chips').innerHTML=Object.entries(kt).map(([n,v])=>`<span class="chip">${esc(n)}: <b>${inr(v)}</b></span>`).join('');
+  $('kuri-body').innerHTML=db.kuris.slice().sort(byDate).map(k=>`<tr><td><b>${esc(k.name)}</b></td><td>${k.date}</td><td class="n">${inr(k.amt)}</td><td>${esc(k.note)||'-'}</td><td><button class="sm d" onclick="del('kuris','${k.id}')">Delete</button></td></tr>`).join('')||empty(5,'No kuri payments yet.');
+
+  // credit
+  const ct={};db.credits.forEach(c=>ct[c.name]=(ct[c.name]||0)+c.amt);
+  $('cred-chips').innerHTML=Object.entries(ct).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<span class="chip">${esc(n)}: <b>${inr(v)}</b></span>`).join('');
+  $('c-list').innerHTML=Object.keys(ct).map(n=>`<option value="${esc(n)}">`).join('');
+  $('cred-body').innerHTML=db.credits.slice().sort(byDate).map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.items)||'-'}</td><td>${c.date}</td><td class="n"><span class="b am">${inr(c.amt)}</span></td><td><button class="sm" onclick="payCredit('${c.id}',false)">Part pay</button> <button class="sm g" onclick="payCredit('${c.id}',true)">Full paid</button> <button class="sm d" onclick="del('credits','${c.id}')">Delete</button></td></tr>`).join('')||empty(5,'No pending credit.');
+
+  // cashbook
+  const all=db.cashbook,sel=fd?all.filter(x=>x.date===fd):all;
+  $('cb-body').innerHTML=sel.slice().sort(byDate).map(x=>`<tr><td>${x.date}</td><td><span class="b ${x.type==='Income'?'ok':'bad'}">${x.type==='Income'?'Income (വരവ്)':'Expense (ചെലവ്)'}</span></td><td>${esc(x.desc)}</td><td class="n" style="color:var(--gr)">${x.type==='Income'?inr(x.amt):'-'}</td><td class="n" style="color:var(--rd)">${x.type==='Expense'?inr(x.amt):'-'}</td><td><button class="sm d" onclick="del('cashbook','${x.id}')">Delete</button></td></tr>`).join('')||empty(6,fd?'No entries for this date.':'No entries yet.');
+  const inc=(a)=>sum(a.filter(x=>x.type==='Income'),x=>x.amt),exp=(a)=>sum(a.filter(x=>x.type==='Expense'),x=>x.amt);
+  const colorNet=(el,v)=>{el.textContent=sgn(v);el.style.color=v>=0?'var(--gr)':'var(--rd)'};
+  $('c-inc').textContent=inr(inc(sel));$('c-exp').textContent=inr(exp(sel));colorNet($('c-net'),inc(sel)-exp(sel));
+
+  // KPIs
+  const td=all.filter(x=>x.date===t);
+  $('k-sales').textContent=inr(monthSales);$('k-ti').textContent=inr(inc(td));$('k-te').textContent=inr(exp(td));
+  colorNet($('k-net'),inc(all)-exp(all));
+  $('k-cred').textContent=inr(sum(db.credits,c=>c.amt));
+  const kd=$('k-diff');kd.textContent=sgn(diff);kd.style.color=diff===0?'var(--gr)':'var(--rd)';
+  $('k-kuri').textContent=inr(sum(db.kuris.filter(k=>k.date.startsWith(month)),k=>k.amt));
+  const kl=$('k-low');kl.textContent=low;kl.style.color=low?'var(--rd)':'var(--gr)';
+}
+render();
+</script>
+</body>
+</html>
