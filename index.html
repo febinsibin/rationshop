@@ -1,8 +1,3 @@
-
-
-
-HTML icon
-ration-shop-management
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -73,8 +68,8 @@ ration-shop-management
 
     .lock-box input {
       text-align: center;
-      font-size: 1.15rem;
-      letter-spacing: 0.2em;
+      font-size: 1.25rem;
+      letter-spacing: 0.25em;
       margin-bottom: 14px;
     }
 
@@ -364,8 +359,10 @@ ration-shop-management
   <div class="lock-box">
     <h2>Ration Shop Locked</h2>
     <p>Enter your Protection Key to access the dashboard</p>
-    <input type="password" id="unlock-input" placeholder="••••" onkeydown="if(event.key==='Enter') unlockApp()" />
-    <button class="primary" style="width: 100%;" onclick="unlockApp()">Unlock Dashboard</button>
+    <form id="unlock-form" onsubmit="event.preventDefault(); unlockApp();">
+      <input type="password" id="unlock-input" inputmode="numeric" autocomplete="off" placeholder="••••" autofocus />
+      <button type="submit" class="primary" style="width: 100%;">Unlock Dashboard</button>
+    </form>
     <div id="lock-error" class="lock-error">Incorrect Protection Key!</div>
   </div>
 </div>
@@ -377,20 +374,20 @@ ration-shop-management
       <p>Stock Control, Bill Rate Comparison, Kuri (കുറി), Credit (പറ്റ്) & Daily Income/Expenses</p>
     </div>
     <div class="header-actions">
-      <button onclick="exportCSV()">Export CSV</button>
-      <button onclick="backupJSON()">Backup JSON</button>
-      <button class="primary" onclick="testSheetSync()">Sync: <span id="sync-badge">Connected</span></button>
-      <button class="danger" onclick="lockApp()">Lock</button>
+      <button type="button" onclick="exportCSV()">Export CSV</button>
+      <button type="button" onclick="backupJSON()">Backup JSON</button>
+      <button type="button" class="primary" onclick="testSheetSync()">Sync: <span id="sync-badge">Connected</span></button>
+      <button type="button" class="danger" onclick="lockApp()">Lock</button>
     </div>
   </header>
 
   <nav class="tabs">
-    <button class="tab-btn active" onclick="switchTab('dashboard', this)">1. Dashboard & Stock</button>
-    <button class="tab-btn" onclick="switchTab('bills', this)">2. Commodity Bills</button>
-    <button class="tab-btn" onclick="switchTab('kuri', this)">3. Kuri / Chitty (കുറികൾ)</button>
-    <button class="tab-btn" onclick="switchTab('credit', this)">4. Credit Ledger (പറ്റ്)</button>
-    <button class="tab-btn" onclick="switchTab('cashbook', this)">5. Daily Income & Expenses</button>
-    <button class="tab-btn" onclick="switchTab('sheets', this)">6. Sheets & Security</button>
+    <button type="button" class="tab-btn active" onclick="switchTab('dashboard', this)">1. Dashboard & Stock</button>
+    <button type="button" class="tab-btn" onclick="switchTab('bills', this)">2. Commodity Bills</button>
+    <button type="button" class="tab-btn" onclick="switchTab('kuri', this)">3. Kuri / Chitty (കുറികൾ)</button>
+    <button type="button" class="tab-btn" onclick="switchTab('credit', this)">4. Credit Ledger (പറ്റ്)</button>
+    <button type="button" class="tab-btn" onclick="switchTab('cashbook', this)">5. Daily Income & Expenses</button>
+    <button type="button" class="tab-btn" onclick="switchTab('sheets', this)">6. Sheets & Security</button>
   </nav>
 
   <!-- TAB 1: DASHBOARD & STOCK -->
@@ -453,7 +450,7 @@ ration-shop-management
           <label>Date</label>
           <input type="date" id="stk-date" />
         </div>
-        <button class="primary" onclick="saveStockEntry()">Update Stock</button>
+        <button type="button" class="primary" onclick="saveStockEntry()">Update Stock</button>
       </div>
 
       <div class="table-wrap">
@@ -507,7 +504,7 @@ ration-shop-management
           <label>Billed Amount (ബില്ലിൽ വന്ന തുക ₹)</label>
           <input type="number" id="bill-actual-amt" placeholder="0.00" />
         </div>
-        <button class="primary" onclick="addBillEntry()">Compare & Save</button>
+        <button type="button" class="primary" onclick="addBillEntry()">Compare & Save</button>
       </div>
 
       <div class="table-wrap">
@@ -550,7 +547,7 @@ ration-shop-management
           <label>Installment / Notes</label>
           <input type="text" id="kuri-note" placeholder="e.g. Month 4" />
         </div>
-        <button class="primary" onclick="addKuriEntry()">Save Kuri</button>
+        <button type="button" class="primary" onclick="addKuriEntry()">Save Kuri</button>
       </div>
 
       <div class="table-wrap">
@@ -591,7 +588,7 @@ ration-shop-management
           <label>Date</label>
           <input type="date" id="cred-date" />
         </div>
-        <button class="primary" onclick="addCreditEntry()">Add Credit</button>
+        <button type="button" class="primary" onclick="addCreditEntry()">Add Credit</button>
       </div>
 
       <div class="table-wrap">
@@ -638,7 +635,7 @@ ration-shop-management
         <div style="display:flex; align-items:center; gap:8px;">
           <small style="color:var(--muted); font-weight:400;">Filter Date:</small>
           <input type="date" id="cb-filter-date" style="width:auto;" onchange="render()" />
-          <button onclick="document.getElementById('cb-filter-date').value=''; render();">Show All</button>
+          <button type="button" onclick="document.getElementById('cb-filter-date').value=''; render();">Show All</button>
         </div>
       </h2>
       <div class="form-grid">
@@ -661,7 +658,7 @@ ration-shop-management
           <label>Amount (₹)</label>
           <input type="number" id="cb-amt" placeholder="0.00" />
         </div>
-        <button class="primary" onclick="addCashbookEntry()">Save Entry</button>
+        <button type="button" class="primary" onclick="addCashbookEntry()">Save Entry</button>
       </div>
 
       <div class="table-wrap">
@@ -698,7 +695,7 @@ ration-shop-management
           <label>New Protection Key</label>
           <input type="password" id="new-key" placeholder="Enter new key" />
         </div>
-        <button class="primary" onclick="changeProtectionKey()">Update Protection Key</button>
+        <button type="button" class="primary" onclick="changeProtectionKey()">Update Protection Key</button>
       </div>
     </div>
 
@@ -712,8 +709,8 @@ ration-shop-management
           <label>Google Apps Script Web App URL</label>
           <input type="url" id="sheet-url" value="https://script.google.com/macros/s/AKfycbxvADYAme9VoQCIM00gj7kC3rYEt-DsUFwrVg-Lb22-STT_XweRLhscfxFrGsKNiMGS3A/exec" />
         </div>
-        <button class="primary" onclick="saveSheetUrl()">Update URL</button>
-        <button onclick="resetDefaultSheetUrl()">Reset Permanent URL</button>
+        <button type="button" class="primary" onclick="saveSheetUrl()">Update URL</button>
+        <button type="button" onclick="resetDefaultSheetUrl()">Reset Permanent URL</button>
       </div>
 
       <h3>Google Apps Script Code (Ensure this is deployed in your Sheet):</h3>
@@ -766,6 +763,41 @@ ration-shop-management
   const today = new Date().toISOString().split('T')[0];
   const currentMonth = today.slice(0, 7);
 
+  // Safe storage wrapper (works even in sandboxed previews where localStorage/sessionStorage may be blocked)
+  const memStore = {};
+  function getStorageItem(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (e) {
+      return memStore[key] || null;
+    }
+  }
+  function setStorageItem(key, val) {
+    memStore[key] = val;
+    try {
+      window.localStorage.setItem(key, val);
+    } catch (e) {}
+  }
+  function getSessionItem(key) {
+    try {
+      return window.sessionStorage.getItem(key);
+    } catch (e) {
+      return memStore['sess_' + key] || null;
+    }
+  }
+  function setSessionItem(key, val) {
+    memStore['sess_' + key] = val;
+    try {
+      window.sessionStorage.setItem(key, val);
+    } catch (e) {}
+  }
+  function removeSessionItem(key) {
+    delete memStore['sess_' + key];
+    try {
+      window.sessionStorage.removeItem(key);
+    } catch (e) {}
+  }
+
   const defaultStocks = [
     { item: 'Boiled Rice (പുഴുക്കലരി)', open: 0, used: 0, sales: 0, date: today },
     { item: 'Raw Rice (പച്ചരി)', open: 0, used: 0, sales: 0, date: today },
@@ -776,55 +808,61 @@ ration-shop-management
     { item: 'Sugar (പഞ്ചസാര)', open: 0, used: 0, sales: 0, date: today }
   ];
 
-  let db = JSON.parse(localStorage.getItem('ration_shop_v4')) || {
-    stocks: defaultStocks,
-    salesHistory: [],
-    bills: [],
-    kuris: [],
-    credits: [],
-    cashbook: [],
-    sheetUrl: PERMANENT_SHEET_URL,
-    protectionKey: DEFAULT_KEY
-  };
-
-  if (!db.protectionKey || db.protectionKey === "1234") {
-    db.protectionKey = DEFAULT_KEY;
+  let savedRaw = getStorageItem('ration_shop_v5');
+  let db = null;
+  if (savedRaw) {
+    try { db = JSON.parse(savedRaw); } catch (e) { db = null; }
+  }
+  if (!db || typeof db !== 'object') {
+    db = {
+      stocks: defaultStocks,
+      salesHistory: [],
+      bills: [],
+      kuris: [],
+      credits: [],
+      cashbook: [],
+      sheetUrl: PERMANENT_SHEET_URL,
+      protectionKey: DEFAULT_KEY
+    };
   }
 
-  // Ensure permanent Google Sheet URL is always set
+  db.protectionKey = String(db.protectionKey || DEFAULT_KEY).trim();
   if (!db.sheetUrl) {
     db.sheetUrl = PERMANENT_SHEET_URL;
   }
-  localStorage.setItem('ration_shop_v4', JSON.stringify(db));
+  setStorageItem('ration_shop_v5', JSON.stringify(db));
 
   // PROTECTION KEY LOGIC
   function unlockApp() {
-    const input = document.getElementById('unlock-input').value;
+    const inputEl = document.getElementById('unlock-input');
     const errorEl = document.getElementById('lock-error');
+    const entered = String(inputEl.value || '').trim();
+    const expected = String(db.protectionKey || DEFAULT_KEY).trim();
 
-    if (input === db.protectionKey) {
+    if (entered === expected) {
       document.getElementById('lock-screen').style.display = 'none';
       document.getElementById('app-content').style.display = 'block';
-      document.getElementById('unlock-input').value = '';
+      inputEl.value = '';
       errorEl.style.display = 'none';
-      sessionStorage.setItem('ration_unlocked', 'true');
+      setSessionItem('ration_unlocked', 'true');
     } else {
       errorEl.style.display = 'block';
+      inputEl.select();
     }
   }
 
   function lockApp() {
-    sessionStorage.removeItem('ration_unlocked');
+    removeSessionItem('ration_unlocked');
     document.getElementById('app-content').style.display = 'none';
     document.getElementById('lock-screen').style.display = 'flex';
     document.getElementById('unlock-input').focus();
   }
 
   function changeProtectionKey() {
-    const oldKey = document.getElementById('old-key').value;
-    const newKey = document.getElementById('new-key').value.trim();
+    const oldKey = String(document.getElementById('old-key').value || '').trim();
+    const newKey = String(document.getElementById('new-key').value || '').trim();
 
-    if (oldKey !== db.protectionKey) {
+    if (oldKey !== String(db.protectionKey)) {
       alert('Current Protection Key is incorrect!');
       return;
     }
@@ -841,13 +879,14 @@ ration-shop-management
   }
 
   // Keep unlocked during active browser tab session if refreshed
-  if (sessionStorage.getItem('ration_unlocked') === 'true') {
+  if (getSessionItem('ration_unlocked') === 'true') {
     document.getElementById('lock-screen').style.display = 'none';
     document.getElementById('app-content').style.display = 'block';
   }
 
   ['stk-date', 'bill-paid-date', 'bill-arr-date', 'kuri-date', 'cred-date', 'cb-date', 'cb-filter-date'].forEach(id => {
-    document.getElementById(id).value = today;
+    const el = document.getElementById(id);
+    if (el) el.value = today;
   });
   document.getElementById('filter-month').value = currentMonth;
 
@@ -859,7 +898,7 @@ ration-shop-management
   }
 
   function saveDB() {
-    localStorage.setItem('ration_shop_v4', JSON.stringify(db));
+    setStorageItem('ration_shop_v5', JSON.stringify(db));
     render();
   }
 
@@ -1016,8 +1055,7 @@ ration-shop-management
 
   function testSheetSync() {
     const targetUrl = db.sheetUrl || PERMANENT_SHEET_URL;
-    alert('Google Sheets Sync is ACTIVE and permanently connected to:
-' + targetUrl);
+    alert('Google Sheets Sync is ACTIVE and permanently connected to:\n' + targetUrl);
   }
 
   function exportCSV() {
@@ -1032,8 +1070,7 @@ ration-shop-management
       rows.push(['DailyCashbook', cb.date, cb.desc, cb.type, inc, exp, inc - exp]);
     });
 
-    const csvContent = rows.map(r => r.map(v => `"${v}"`).join(',')).join('
-');
+    const csvContent = rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
@@ -1079,7 +1116,7 @@ ration-shop-management
         <td>₹${b.paid.toFixed(2)}</td>
         <td>₹${b.actual.toFixed(2)}</td>
         <td><span class="badge ${b.diff === 0 ? 'badge-ok' : 'badge-warn'}">${b.diff >= 0 ? '+' : ''}₹${b.diff.toFixed(2)}</span></td>
-        <td><button class="danger" onclick="removeRecord('bills', ${i})">Delete</button></td>
+        <td><button type="button" class="danger" onclick="removeRecord('bills', ${i})">Delete</button></td>
       </tr>`).join('');
 
     // 3. Kuri Table
@@ -1089,7 +1126,7 @@ ration-shop-management
         <td>${k.date}</td>
         <td>₹${k.amt.toFixed(2)}</td>
         <td>${k.note || '-'}</td>
-        <td><button class="danger" onclick="removeRecord('kuris', ${i})">Delete</button></td>
+        <td><button type="button" class="danger" onclick="removeRecord('kuris', ${i})">Delete</button></td>
       </tr>`).join('');
 
     // 4. Credit Table
@@ -1100,8 +1137,8 @@ ration-shop-management
         <td>${c.date}</td>
         <td><span class="badge badge-amber">₹${c.amt.toFixed(2)}</span></td>
         <td style="display:flex; gap:6px;">
-          <button onclick="partialPayCredit(${i})" style="padding:5px 9px; font-size:0.8rem;">Part Pay</button>
-          <button class="success" onclick="removeRecord('credits', ${i})">Full Paid</button>
+          <button type="button" onclick="partialPayCredit(${i})" style="padding:5px 9px; font-size:0.8rem;">Part Pay</button>
+          <button type="button" class="success" onclick="removeRecord('credits', ${i})">Full Paid</button>
         </td>
       </tr>`).join('');
 
@@ -1117,7 +1154,7 @@ ration-shop-management
         <td>${item.desc}</td>
         <td style="color:var(--green); font-weight:600;">${item.type === 'Income' ? '₹' + item.amt.toFixed(2) : '-'}</td>
         <td style="color:var(--red); font-weight:600;">${item.type === 'Expense' ? '₹' + item.amt.toFixed(2) : '-'}</td>
-        <td><button class="danger" onclick="removeRecord('cashbook', ${item.idx})">Delete</button></td>
+        <td><button type="button" class="danger" onclick="removeRecord('cashbook', ${item.idx})">Delete</button></td>
       </tr>`).join('');
 
     const dayIncome = filteredCashbook.filter(x => x.type === 'Income').reduce((s, x) => s + x.amt, 0);
@@ -1183,4 +1220,3 @@ ration-shop-management
 </script>
 </body>
 </html>
-Analysing
