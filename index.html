@@ -1,1222 +1,576 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ration Shop Management System</title>
-  <style>
-    :root {
-      --bg: #0b1120;
-      --surface: #131c31;
-      --surface-hover: #1e293b;
-      --border: #27354f;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #10b981;
-      --red: #ef4444;
-      --amber: #f59e0b;
-    }
-
-    * {
-      box-sizing: border-box;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-      line-height: 1.5;
-    }
-
-    /* LOCK SCREEN STYLES */
-    #lock-screen {
-      position: fixed;
-      inset: 0;
-      background: var(--bg);
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .lock-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 28px;
-      width: 100%;
-      max-width: 380px;
-      text-align: center;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-    }
-
-    .lock-box h2 {
-      margin: 0 0 8px 0;
-      color: var(--accent);
-      font-size: 1.35rem;
-    }
-
-    .lock-box p {
-      margin: 0 0 20px 0;
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
-
-    .lock-box input {
-      text-align: center;
-      font-size: 1.25rem;
-      letter-spacing: 0.25em;
-      margin-bottom: 14px;
-    }
-
-    .lock-error {
-      color: var(--red);
-      font-size: 0.85rem;
-      margin-top: 10px;
-      display: none;
-    }
-
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 16px;
-      margin-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: 1.45rem;
-      color: var(--accent);
-      letter-spacing: -0.02em;
-    }
-
-    header p {
-      margin: 2px 0 0 0;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 20px;
-    }
-
-    .tab-btn {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 9px 15px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.9rem;
-      transition: all 0.2s;
-    }
-
-    .tab-btn:hover {
-      color: var(--text);
-      background: var(--surface-hover);
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      color: #0b1120;
-      border-color: var(--accent);
-    }
-
-    .panel {
-      display: none;
-    }
-
-    .panel.active {
-      display: block;
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .card h2, .card h3 {
-      margin: 0 0 12px 0;
-      font-size: 1rem;
-      color: var(--text);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .kpi-label {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .kpi-val {
-      font-size: 1.55rem;
-      font-weight: 700;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-      align-items: end;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .field label {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    input, select {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.9rem;
-    }
-
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    button {
-      padding: 9px 14px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface-hover);
-      color: var(--text);
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    button.primary {
-      background: var(--accent);
-      color: #0b1120;
-      border: none;
-    }
-
-    button.primary:hover {
-      background: #7dd3fc;
-    }
-
-    button.success {
-      background: var(--green);
-      color: #0b1120;
-      border: none;
-      padding: 5px 10px;
-      font-size: 0.8rem;
-    }
-
-    button.danger {
-      background: rgba(239, 68, 68, 0.15);
-      color: var(--red);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      padding: 5px 10px;
-      font-size: 0.8rem;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 11px 10px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    th {
-      color: var(--muted);
-      font-weight: 600;
-      background: rgba(11, 17, 32, 0.4);
-    }
-
-    .badge {
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-
-    .badge-ok { background: rgba(16, 185, 129, 0.15); color: var(--green); }
-    .badge-warn { background: rgba(239, 68, 68, 0.15); color: var(--red); }
-    .badge-amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
-
-    .bar-chart {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .bar-row {
-      display: grid;
-      grid-template-columns: 110px 1fr 90px;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.85rem;
-    }
-
-    .bar-track {
-      background: var(--bg);
-      height: 12px;
-      border-radius: 6px;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      background: var(--accent);
-      height: 100%;
-      border-radius: 6px;
-      transition: width 0.3s ease;
-    }
-
-    pre {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 14px;
-      border-radius: 8px;
-      overflow-x: auto;
-      font-size: 0.82rem;
-      color: #7dd3fc;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: var(--green);
-      color: #0b1120;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      display: none;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-      z-index: 999;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ration Shop Management System</title>
+<style>
+:root{--bg:#0b1120;--s:#131c31;--sh:#1e293b;--bd:#27354f;--tx:#f1f5f9;--mu:#94a3b8;--ac:#38bdf8;--gr:#10b981;--rd:#ef4444;--am:#f59e0b}
+*{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--tx);padding:16px;line-height:1.5}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+.lockbox{background:var(--s);border:1px solid var(--bd);border-radius:12px;padding:28px;width:100%;max-width:380px;text-align:center}
+.lockbox h2{margin:0 0 8px;color:var(--ac)}
+.lockbox p{margin:0 0 18px;color:var(--mu);font-size:.88rem}
+.lockbox input{text-align:center;font-size:1.2rem;margin-bottom:12px}
+#lock-err{color:var(--rd);font-size:.85rem;margin-top:10px;display:none}
+.container{max-width:1200px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid var(--bd)}
+header h1{margin:0;font-size:1.45rem;color:var(--ac)}
+header p{margin:2px 0 0;font-size:.85rem;color:var(--mu)}
+.ha,.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs{margin-bottom:20px}
+.tab{background:var(--s);color:var(--mu);border:1px solid var(--bd);padding:9px 15px;border-radius:8px;cursor:pointer;font-weight:600}
+.tab:hover{color:var(--tx);background:var(--sh)}
+.tab.on{background:var(--ac);color:#0b1120;border-color:var(--ac)}
+.panel{display:none}.panel.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:16px}
+.card{background:var(--s);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:16px}
+.card h2,.card h3{margin:0 0 12px;font-size:1rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.kl{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);margin-bottom:6px}
+.kv{font-size:1.55rem;font-weight:700}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:14px;align-items:end}
+.f{display:flex;flex-direction:column;gap:4px}
+.f label{font-size:.78rem;color:var(--mu)}
+input,select{width:100%;padding:9px 11px;border-radius:6px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:.9rem}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+button{padding:9px 14px;border-radius:6px;border:1px solid var(--bd);background:var(--sh);color:var(--tx);font-size:.9rem;font-weight:600;cursor:pointer}
+button.p{background:var(--ac);color:#0b1120;border:none}
+button.ok{background:var(--gr);color:#0b1120;border:none;padding:5px 10px;font-size:.8rem}
+button.d{background:rgba(239,68,68,.15);color:var(--rd);border:1px solid rgba(239,68,68,.3);padding:5px 10px;font-size:.8rem}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{color:var(--mu);background:rgba(11,17,32,.4)}
+.empty{color:var(--mu);text-align:center;padding:16px}
+.b{padding:3px 8px;border-radius:999px;font-size:.78rem;font-weight:600}
+.b-ok{background:rgba(16,185,129,.15);color:var(--gr)}.b-w{background:rgba(239,68,68,.15);color:var(--rd)}.b-a{background:rgba(245,158,11,.15);color:var(--am)}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:90px 1fr 90px;align-items:center;gap:10px;font-size:.85rem}
+.bt{background:var(--bg);height:12px;border-radius:6px;overflow:hidden}
+.bf{background:var(--ac);height:100%}
+pre{background:var(--bg);border:1px solid var(--bd);padding:14px;border-radius:8px;overflow-x:auto;font-size:.8rem;color:#7dd3fc}
+.muted{color:var(--mu);font-size:.9rem}
+#toast{position:fixed;bottom:20px;right:20px;background:var(--gr);color:#0b1120;padding:10px 16px;border-radius:8px;font-weight:600;display:none;z-index:999}
+</style>
 </head>
 <body>
 
-<!-- PROTECTION KEY LOCK SCREEN -->
-<div id="lock-screen">
-  <div class="lock-box">
+<div id="lock">
+  <div class="lockbox">
     <h2>Ration Shop Locked</h2>
-    <p>Enter your Protection Key to access the dashboard</p>
-    <form id="unlock-form" onsubmit="event.preventDefault(); unlockApp();">
-      <input type="password" id="unlock-input" inputmode="numeric" autocomplete="off" placeholder="••••" autofocus />
-      <button type="submit" class="primary" style="width: 100%;">Unlock Dashboard</button>
+    <p>Enter your Protection Key</p>
+    <form id="unlock-form">
+      <input type="password" id="unlock-input" autocomplete="off" placeholder="••••" autofocus>
+      <label class="muted" style="display:block;margin:-4px 0 12px"><input type="checkbox" id="show-key" style="width:auto;vertical-align:middle"> Show key</label>
+      <button type="submit" class="p" style="width:100%">Unlock</button>
     </form>
-    <div id="lock-error" class="lock-error">Incorrect Protection Key!</div>
+    <div id="lock-err">Incorrect key. Check what you typed (use "Show key").</div>
+    <p id="store-warn" class="muted" style="display:none;margin-top:14px;color:var(--am)">This view blocks browser storage, so a changed key and saved data will NOT persist. Open the file directly in Chrome instead.</p>
+    <button type="button" class="d" style="margin-top:16px" onclick="forgotKey()">Forgot key? Reset</button>
   </div>
 </div>
 
-<div class="container" id="app-content" style="display: none;">
+<div class="container" id="app" style="display:none">
   <header>
     <div>
       <h1>Ration Shop Management Dashboard</h1>
-      <p>Stock Control, Bill Rate Comparison, Kuri (കുറി), Credit (പറ്റ്) & Daily Income/Expenses</p>
+      <p>Stock, bills, Kuri (കുറി), Credit (പറ്റ്) and daily income/expenses</p>
     </div>
-    <div class="header-actions">
+    <div class="ha">
       <button type="button" onclick="exportCSV()">Export CSV</button>
       <button type="button" onclick="backupJSON()">Backup JSON</button>
-      <button type="button" class="primary" onclick="testSheetSync()">Sync: <span id="sync-badge">Connected</span></button>
-      <button type="button" class="danger" onclick="lockApp()">Lock</button>
+      <button type="button" onclick="document.getElementById('restore-file').click()">Restore JSON</button>
+      <input type="file" id="restore-file" accept=".json" style="display:none">
+      <span class="b b-a" id="sync-badge" style="align-self:center"></span>
+      <button type="button" class="d" onclick="lockApp()">Lock</button>
     </div>
   </header>
 
-  <nav class="tabs">
-    <button type="button" class="tab-btn active" onclick="switchTab('dashboard', this)">1. Dashboard & Stock</button>
-    <button type="button" class="tab-btn" onclick="switchTab('bills', this)">2. Commodity Bills</button>
-    <button type="button" class="tab-btn" onclick="switchTab('kuri', this)">3. Kuri / Chitty (കുറികൾ)</button>
-    <button type="button" class="tab-btn" onclick="switchTab('credit', this)">4. Credit Ledger (പറ്റ്)</button>
-    <button type="button" class="tab-btn" onclick="switchTab('cashbook', this)">5. Daily Income & Expenses</button>
-    <button type="button" class="tab-btn" onclick="switchTab('sheets', this)">6. Sheets & Security</button>
+  <nav class="tabs" id="tabs">
+    <button type="button" class="tab on" data-t="dashboard">1. Dashboard & Stock</button>
+    <button type="button" class="tab" data-t="bills">2. Commodity Bills</button>
+    <button type="button" class="tab" data-t="kuri">3. Kuri (കുറികൾ)</button>
+    <button type="button" class="tab" data-t="credit">4. Credit (പറ്റ്)</button>
+    <button type="button" class="tab" data-t="cashbook">5. Income & Expenses</button>
+    <button type="button" class="tab" data-t="settings">6. Settings</button>
   </nav>
 
-  <!-- TAB 1: DASHBOARD & STOCK -->
-  <section id="dashboard" class="panel active">
-    <div class="kpi-grid">
-      <div class="card">
-        <div class="kpi-label">Monthly Stock Sales</div>
-        <div class="kpi-val" style="color: var(--accent);" id="kpi-sales">₹0</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">Net Cash (Income - Expense)</div>
-        <div class="kpi-val" style="color: var(--green);" id="kpi-net-cash">₹0</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">Pending Credit (പറ്റ്)</div>
-        <div class="kpi-val" style="color: var(--amber);" id="kpi-credit">₹0</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">Bill Variance (Paid - Billed)</div>
-        <div class="kpi-val" id="kpi-diff">₹0</div>
-      </div>
+  <section id="dashboard" class="panel on">
+    <div class="kpis">
+      <div class="card"><div class="kl">Monthly Stock Sales</div><div class="kv" id="k-sales" style="color:var(--ac)"></div></div>
+      <div class="card"><div class="kl">Net Cash (Income − Expense)</div><div class="kv" id="k-net"></div></div>
+      <div class="card"><div class="kl">Pending Credit (പറ്റ്)</div><div class="kv" id="k-credit" style="color:var(--am)"></div></div>
+      <div class="card"><div class="kl">Bill Variance (Paid − Billed)</div><div class="kv" id="k-diff"></div></div>
     </div>
-
     <div class="card">
-      <h2>
-        <span>Monthly Sales Comparison</span>
-        <input type="month" id="filter-month" style="width: auto;" onchange="render()" />
-      </h2>
-      <div id="monthly-chart" class="bar-chart"></div>
+      <h2><span>Monthly Sales</span><input type="month" id="f-month" style="width:auto"></h2>
+      <div id="chart" class="bars"></div>
     </div>
-
     <div class="card">
-      <h2>Manual Stock & Sales Entry</h2>
-      <div class="form-grid">
-        <div class="field">
-          <label>Commodity</label>
-          <select id="stk-item">
-            <option value="Boiled Rice (പുഴുക്കലരി)">Boiled Rice (പുഴുക്കലരി)</option>
-            <option value="Raw Rice (പച്ചരി)">Raw Rice (പച്ചരി)</option>
-            <option value="Matta (മട്ട അരി)">Matta (മട്ട അരി)</option>
-            <option value="Kerosene (മണ്ണെണ്ണ)">Kerosene (മണ്ണെണ്ണ)</option>
-            <option value="Wheat (ഗോതമ്പ്)">Wheat (ഗോതമ്പ്)</option>
-            <option value="Atta (ആട്ടപ്പൊടി)">Atta (ആട്ടപ്പൊടി)</option>
-            <option value="Sugar (പഞ്ചസാര)">Sugar (പഞ്ചസാര)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Opening Stock (Kg / L)</label>
-          <input type="number" id="stk-open" placeholder="e.g. 500" />
-        </div>
-        <div class="field">
-          <label>Issued / Sold (Kg / L)</label>
-          <input type="number" id="stk-used" placeholder="e.g. 320" />
-        </div>
-        <div class="field">
-          <label>Sales Value (₹)</label>
-          <input type="number" id="stk-sales" placeholder="e.g. 1280" />
-        </div>
-        <div class="field">
-          <label>Date</label>
-          <input type="date" id="stk-date" />
-        </div>
-        <button type="button" class="primary" onclick="saveStockEntry()">Update Stock</button>
+      <h2>Stock & Sales Entry</h2>
+      <div class="fg">
+        <div class="f"><label>Commodity</label><select id="stk-item" class="items"></select></div>
+        <div class="f"><label>Set opening stock (blank = keep)</label><input type="number" min="0" id="stk-open"></div>
+        <div class="f"><label>Issued now (adds to total)</label><input type="number" min="0" id="stk-used"></div>
+        <div class="f"><label>Sales now ₹ (adds to total)</label><input type="number" min="0" id="stk-sales"></div>
+        <div class="f"><label>Date</label><input type="date" id="stk-date" class="today"></div>
+        <button type="button" class="p" onclick="saveStock()">Update Stock</button>
       </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Commodity</th>
-              <th>Opening</th>
-              <th>Issued / Used</th>
-              <th>Closing Balance</th>
-              <th>Recorded Sales (₹)</th>
-              <th>Last Updated</th>
-            </tr>
-          </thead>
-          <tbody id="stock-tbody"></tbody>
-        </table>
-      </div>
+      <div class="tw"><table>
+        <thead><tr><th>Commodity</th><th>Opening</th><th>Issued</th><th>Closing</th><th>Sales (₹)</th><th>Last updated</th></tr></thead>
+        <tbody id="stock-tb"></tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <h2>Sales History</h2>
+      <div class="tw"><table>
+        <thead><tr><th>Date</th><th>Commodity</th><th>Sales (₹)</th><th>Action</th></tr></thead>
+        <tbody id="sales-tb"></tbody>
+      </table></div>
     </div>
   </section>
 
-  <!-- TAB 2: COMMODITY BILL COMPARISON -->
   <section id="bills" class="panel">
     <div class="card">
-      <h2>Paid Amount vs. Invoice Bill Comparison (ബിൽ താരതമ്യം)</h2>
-      <div class="form-grid">
-        <div class="field">
-          <label>Item Category</label>
-          <select id="bill-item">
-            <option value="Boiled Rice (പുഴുക്കലരി)">Boiled Rice (പുഴുക്കലരി)</option>
-            <option value="Raw Rice (പച്ചരി)">Raw Rice (പച്ചരി)</option>
-            <option value="Matta (മട്ട അരി)">Matta (മട്ട അരി)</option>
-            <option value="Kerosene (മണ്ണെണ്ണ)">Kerosene (മണ്ണെണ്ണ)</option>
-            <option value="Wheat (ഗോതമ്പ്)">Wheat (ഗോതമ്പ്)</option>
-            <option value="Atta (ആട്ടപ്പൊടി)">Atta (ആട്ടപ്പൊടി)</option>
-            <option value="Sugar (പഞ്ചസാര)">Sugar (പഞ്ചസാര)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Payment Date (കാശ് അടച്ച തീയതി)</label>
-          <input type="date" id="bill-paid-date" />
-        </div>
-        <div class="field">
-          <label>Arrival Date (സാധനം വന്ന തീയതി)</label>
-          <input type="date" id="bill-arr-date" />
-        </div>
-        <div class="field">
-          <label>Amount Paid (നമ്മൾ അടച്ച തുക ₹)</label>
-          <input type="number" id="bill-paid-amt" placeholder="0.00" />
-        </div>
-        <div class="field">
-          <label>Billed Amount (ബില്ലിൽ വന്ന തുക ₹)</label>
-          <input type="number" id="bill-actual-amt" placeholder="0.00" />
-        </div>
-        <button type="button" class="primary" onclick="addBillEntry()">Compare & Save</button>
+      <h2>Paid Amount vs Invoice Bill (ബിൽ താരതമ്യം)</h2>
+      <div class="fg">
+        <div class="f"><label>Item</label><select id="bill-item" class="items"></select></div>
+        <div class="f"><label>Payment date (കാശ് അടച്ച തീയതി)</label><input type="date" id="bill-paid-date" class="today"></div>
+        <div class="f"><label>Arrival date (സാധനം വന്ന തീയതി)</label><input type="date" id="bill-arr-date" class="today"></div>
+        <div class="f"><label>Amount paid ₹</label><input type="number" min="0" id="bill-paid"></div>
+        <div class="f"><label>Billed amount ₹</label><input type="number" min="0" id="bill-actual"></div>
+        <button type="button" class="p" onclick="addBill()">Compare & Save</button>
       </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Commodity</th>
-              <th>Paid Date</th>
-              <th>Arrived Date</th>
-              <th>Paid (₹)</th>
-              <th>Billed (₹)</th>
-              <th>Difference</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="bill-tbody"></tbody>
-        </table>
-      </div>
+      <div class="tw"><table>
+        <thead><tr><th>Commodity</th><th>Paid date</th><th>Arrived</th><th>Paid</th><th>Billed</th><th>Difference</th><th>Action</th></tr></thead>
+        <tbody id="bill-tb"></tbody>
+      </table></div>
     </div>
   </section>
 
-  <!-- TAB 3: KURI / CHITTY -->
   <section id="kuri" class="panel">
     <div class="card">
-      <h2>Kuri / Chitty Payments (സ്നേഹസ്പർശം & മറ്റു കുറികൾ)</h2>
-      <div class="form-grid">
-        <div class="field">
-          <label>Kuri / Scheme Name</label>
-          <input type="text" id="kuri-name" placeholder="e.g. Snehasparsham" />
-        </div>
-        <div class="field">
-          <label>Payment Date</label>
-          <input type="date" id="kuri-date" />
-        </div>
-        <div class="field">
-          <label>Amount Paid (₹)</label>
-          <input type="number" id="kuri-amt" placeholder="0.00" />
-        </div>
-        <div class="field">
-          <label>Installment / Notes</label>
-          <input type="text" id="kuri-note" placeholder="e.g. Month 4" />
-        </div>
-        <button type="button" class="primary" onclick="addKuriEntry()">Save Kuri</button>
+      <h2>Kuri / Chitty Payments (കുറികൾ)</h2>
+      <div class="fg">
+        <div class="f"><label>Kuri name</label><input type="text" id="kuri-name" placeholder="e.g. Snehasparsham"></div>
+        <div class="f"><label>Payment date</label><input type="date" id="kuri-date" class="today"></div>
+        <div class="f"><label>Amount ₹</label><input type="number" min="0" id="kuri-amt"></div>
+        <div class="f"><label>Installment / notes</label><input type="text" id="kuri-note" placeholder="e.g. Month 4"></div>
+        <button type="button" class="p" onclick="addKuri()">Save Kuri</button>
       </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Kuri Name</th>
-              <th>Date Paid</th>
-              <th>Amount (₹)</th>
-              <th>Notes</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="kuri-tbody"></tbody>
-        </table>
-      </div>
+      <div class="tw"><table>
+        <thead><tr><th>Kuri</th><th>Date</th><th>Amount</th><th>Notes</th><th>Action</th></tr></thead>
+        <tbody id="kuri-tb"></tbody>
+      </table></div>
     </div>
   </section>
 
-  <!-- TAB 4: CREDIT LEDGER (പറ്റ്) -->
   <section id="credit" class="panel">
     <div class="card">
       <h2>Customer Credit Ledger (പറ്റ് കണക്ക്)</h2>
-      <div class="form-grid">
-        <div class="field">
-          <label>Customer Name</label>
-          <input type="text" id="cred-name" placeholder="Enter person's name" />
-        </div>
-        <div class="field">
-          <label>Items Taken</label>
-          <input type="text" id="cred-items" placeholder="e.g. Boiled Rice 10kg, Sugar" />
-        </div>
-        <div class="field">
-          <label>Pending Amount (₹)</label>
-          <input type="number" id="cred-amt" placeholder="0.00" />
-        </div>
-        <div class="field">
-          <label>Date</label>
-          <input type="date" id="cred-date" />
-        </div>
-        <button type="button" class="primary" onclick="addCreditEntry()">Add Credit</button>
+      <div class="fg">
+        <div class="f"><label>Customer name</label><input type="text" id="cred-name"></div>
+        <div class="f"><label>Items taken</label><input type="text" id="cred-items" placeholder="e.g. Rice 10kg, Sugar"></div>
+        <div class="f"><label>Pending amount ₹</label><input type="number" min="0" id="cred-amt"></div>
+        <div class="f"><label>Date</label><input type="date" id="cred-date" class="today"></div>
+        <button type="button" class="p" onclick="addCredit()">Add Credit</button>
       </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Customer Name</th>
-              <th>Items</th>
-              <th>Date</th>
-              <th>Pending (₹)</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="credit-tbody"></tbody>
-        </table>
-      </div>
+      <div class="tw"><table>
+        <thead><tr><th>Customer</th><th>Items</th><th>Date</th><th>Pending</th><th>Actions</th></tr></thead>
+        <tbody id="credit-tb"></tbody>
+      </table></div>
     </div>
   </section>
 
-  <!-- TAB 5: DAILY INCOME & EXPENSES (വരവ് & ചെലവ്) -->
   <section id="cashbook" class="panel">
-    <div class="kpi-grid">
-      <div class="card">
-        <div class="kpi-label">Selected Date Income (വരവ്)</div>
-        <div class="kpi-val" style="color: var(--green);" id="cb-day-income">₹0</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">Selected Date Expense (ചെലവ്)</div>
-        <div class="kpi-val" style="color: var(--red);" id="cb-day-expense">₹0</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">Selected Date Net Balance</div>
-        <div class="kpi-val" style="color: var(--accent);" id="cb-day-net">₹0</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">Overall Net Balance (All Days)</div>
-        <div class="kpi-val" id="cb-total-net">₹0</div>
-      </div>
+    <div class="kpis">
+      <div class="card"><div class="kl">Income (വരവ്) – shown rows</div><div class="kv" id="c-inc" style="color:var(--gr)"></div></div>
+      <div class="card"><div class="kl">Expense (ചെലവ്) – shown rows</div><div class="kv" id="c-exp" style="color:var(--rd)"></div></div>
+      <div class="card"><div class="kl">Net – shown rows</div><div class="kv" id="c-net"></div></div>
+      <div class="card"><div class="kl">Overall net (all days)</div><div class="kv" id="c-all"></div></div>
     </div>
-
     <div class="card">
-      <h2>
-        <span>Daily Income & Expenses Entry (വരവ് & ചെലവ്)</span>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <small style="color:var(--muted); font-weight:400;">Filter Date:</small>
-          <input type="date" id="cb-filter-date" style="width:auto;" onchange="render()" />
-          <button type="button" onclick="document.getElementById('cb-filter-date').value=''; render();">Show All</button>
-        </div>
-      </h2>
-      <div class="form-grid">
-        <div class="field">
-          <label>Entry Type</label>
-          <select id="cb-type">
-            <option value="Income">Daily Income (വരവ്)</option>
-            <option value="Expense">Daily Expense (ചെലവ്)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Date</label>
-          <input type="date" id="cb-date" />
-        </div>
-        <div class="field">
-          <label>Description / Particulars</label>
-          <input type="text" id="cb-desc" placeholder="e.g. Counter Cash, Unloading, Tea" />
-        </div>
-        <div class="field">
-          <label>Amount (₹)</label>
-          <input type="number" id="cb-amt" placeholder="0.00" />
-        </div>
-        <button type="button" class="primary" onclick="addCashbookEntry()">Save Entry</button>
+      <h2><span>Daily Income & Expenses (വരവ് & ചെലവ്)</span>
+        <span style="display:flex;gap:8px;align-items:center"><small class="muted">Filter date:</small>
+        <input type="date" id="cb-filter" class="today" style="width:auto">
+        <button type="button" onclick="document.getElementById('cb-filter').value='';render()">Show all</button></span></h2>
+      <div class="fg">
+        <div class="f"><label>Type</label><select id="cb-type"><option value="Income">Income (വരവ്)</option><option value="Expense">Expense (ചെലവ്)</option></select></div>
+        <div class="f"><label>Date</label><input type="date" id="cb-date" class="today"></div>
+        <div class="f"><label>Description</label><input type="text" id="cb-desc" placeholder="e.g. Counter cash, Unloading"></div>
+        <div class="f"><label>Amount ₹</label><input type="number" min="0" id="cb-amt"></div>
+        <button type="button" class="p" onclick="addCash()">Save Entry</button>
       </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Type</th>
-              <th>Description</th>
-              <th>Income (₹)</th>
-              <th>Expense (₹)</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="cashbook-tbody"></tbody>
-        </table>
-      </div>
+      <div class="tw"><table>
+        <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Income</th><th>Expense</th><th>Action</th></tr></thead>
+        <tbody id="cash-tb"></tbody>
+      </table></div>
     </div>
   </section>
 
-  <!-- TAB 6: GOOGLE SHEETS & SECURITY SETUP -->
-  <section id="sheets" class="panel">
+  <section id="settings" class="panel">
     <div class="card">
-      <h2>Protection Key Settings (സുരക്ഷാ പാസ്‌വേഡ്)</h2>
-      <p style="color: var(--muted); font-size: 0.9rem;">
-        Default Protection Key is <strong>8089</strong>. Change it below to protect your dashboard and Google Sheet sync.
-      </p>
-      <div class="form-grid">
-        <div class="field">
-          <label>Current Protection Key</label>
-          <input type="password" id="old-key" placeholder="Enter current key" />
-        </div>
-        <div class="field">
-          <label>New Protection Key</label>
-          <input type="password" id="new-key" placeholder="Enter new key" />
-        </div>
-        <button type="button" class="primary" onclick="changeProtectionKey()">Update Protection Key</button>
+      <h2>Protection Key</h2>
+      <p class="muted">Default key is <strong>8089</strong> until you change it. This lock only keeps casual users out of the screen. Anyone with access to this device or file can bypass it, so do not rely on it for real security.</p>
+      <div class="fg">
+        <div class="f"><label>Current key</label><input type="password" id="old-key"></div>
+        <div class="f"><label>New key (min 4 characters)</label><input type="password" id="new-key"></div>
+        <button type="button" class="p" onclick="changeKey()">Update Key</button>
       </div>
     </div>
-
     <div class="card">
-      <h2>Google Sheets Date-Wise Integration (Permanently Connected)</h2>
-      <p style="color: var(--muted); font-size: 0.9rem;">
-        Your Google Apps Script Web App URL is permanently embedded. Every stock update, bill comparison, kuri payment, credit entry, and daily income/expense logs automatically into separate tabs in your Google Sheet.
-      </p>
-      <div class="form-grid">
-        <div class="field" style="grid-column: span 2;">
-          <label>Google Apps Script Web App URL</label>
-          <input type="url" id="sheet-url" value="https://script.google.com/macros/s/AKfycbxvADYAme9VoQCIM00gj7kC3rYEt-DsUFwrVg-Lb22-STT_XweRLhscfxFrGsKNiMGS3A/exec" />
-        </div>
-        <button type="button" class="primary" onclick="saveSheetUrl()">Update URL</button>
-        <button type="button" onclick="resetDefaultSheetUrl()">Reset Permanent URL</button>
+      <h2>Google Sheets Sync</h2>
+      <p class="muted">Each entry is also sent to a tab in your Google Sheet. The browser cannot read the reply, so "Sent" only means the request left this device. Check the sheet to confirm. Deletions are logged in a <strong>Deleted_Log</strong> tab, not removed from the sheet.</p>
+      <div class="fg">
+        <div class="f" style="grid-column:span 2"><label>Apps Script Web App URL (leave blank for local only)</label><input type="url" id="sheet-url"></div>
+        <div class="f"><label>Sheet secret (same as in the script)</label><input type="password" id="sheet-secret"></div>
+        <button type="button" class="p" onclick="saveSheet()">Save</button>
+        <button type="button" onclick="testSync()">Send test row</button>
       </div>
-
-      <h3>Google Apps Script Code (Ensure this is deployed in your Sheet):</h3>
-      <ol style="color: var(--muted); font-size: 0.9rem; padding-left: 20px;">
-        <li>Open your <strong>Google Sheet</strong> in Google Drive.</li>
-        <li>Click <strong>Extensions → Apps Script</strong>, verify the code below matches (with <code>SECRET_KEY = "8089"</code>), and click <strong>Save</strong>.</li>
-        <li>Click <strong>Deploy → Manage deployments</strong> (or <strong>New deployment → Web app</strong>) with access set to <strong>Anyone</strong>.</li>
-      </ol>
-
+      <h3>Apps Script code</h3>
+      <p class="muted">Extensions → Apps Script → paste, set your own secret, Save, then Deploy → Web app (access: Anyone). The secret is separate from the Protection Key, so changing the key never breaks sync.</p>
       <pre>function doPost(e) {
-  var SECRET_KEY = "8089"; // Must match your dashboard Protection Key
-  var payload = JSON.parse(e.postData.contents);
-  
-  if (payload.secretKey !== SECRET_KEY) {
-    return ContentService.createTextOutput(JSON.stringify({status: "unauthorized"}))
-      .setMimeType(ContentService.MimeType.JSON);
+  var SECRET_KEY = "CHANGE_THIS_SECRET";
+  var p = JSON.parse(e.postData.contents);
+  var out = ContentService.createTextOutput();
+  out.setMimeType(ContentService.MimeType.JSON);
+  if (p.secretKey !== SECRET_KEY) {
+    return out.setContent(JSON.stringify({status: "unauthorized"}));
   }
-
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheetName = payload.module || "General";
-  var sheet = ss.getSheetByName(sheetName);
-  
-  if (!sheet) {
-    sheet = ss.insertSheet(sheetName);
-    sheet.appendRow(["Logged Timestamp", "Entry Date", "Item / Name", "Details / Type", "Amount 1 (Income/Paid)", "Amount 2 (Expense/Billed)", "Difference / Balance"]);
+  var name = p.module || "General";
+  var sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.appendRow(["Logged", "Entry Date", "Item / Name", "Details", "Amount 1", "Amount 2", "Difference"]);
   }
-  
-  sheet.appendRow([
-    new Date(),
-    payload.date,
-    payload.title,
-    payload.details,
-    payload.val1,
-    payload.val2,
-    payload.diff
-  ]);
-  
-  return ContentService.createTextOutput(JSON.stringify({status: "ok"}))
-    .setMimeType(ContentService.MimeType.JSON);
+  sh.appendRow([new Date(), p.date, p.title, p.details, p.val1, p.val2, p.diff]);
+  return out.setContent(JSON.stringify({status: "ok"}));
 }</pre>
     </div>
   </section>
 </div>
 
-<div id="toast" class="toast">Saved!</div>
+<div id="toast"></div>
 
 <script>
-  const DEFAULT_KEY = "8089";
-  const PERMANENT_SHEET_URL = "https://script.google.com/macros/s/AKfycbxvADYAme9VoQCIM00gj7kC3rYEt-DsUFwrVg-Lb22-STT_XweRLhscfxFrGsKNiMGS3A/exec";
-  const today = new Date().toISOString().split('T')[0];
-  const currentMonth = today.slice(0, 7);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+// Local date (not UTC) so IST users get the correct day after midnight
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const num = id => parseFloat($(id).value) || 0;
+const money = n => '₹' + n.toFixed(2);
+const signed = n => (n >= 0 ? '+' : '−') + '₹' + Math.abs(n).toFixed(2);
 
-  // Safe storage wrapper (works even in sandboxed previews where localStorage/sessionStorage may be blocked)
-  const memStore = {};
-  function getStorageItem(key) {
-    try {
-      return window.localStorage.getItem(key);
-    } catch (e) {
-      return memStore[key] || null;
-    }
+function hash(str) {
+  str = 'rs-salt:' + str;
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677);
   }
-  function setStorageItem(key, val) {
-    memStore[key] = val;
-    try {
-      window.localStorage.setItem(key, val);
-    } catch (e) {}
-  }
-  function getSessionItem(key) {
-    try {
-      return window.sessionStorage.getItem(key);
-    } catch (e) {
-      return memStore['sess_' + key] || null;
-    }
-  }
-  function setSessionItem(key, val) {
-    memStore['sess_' + key] = val;
-    try {
-      window.sessionStorage.setItem(key, val);
-    } catch (e) {}
-  }
-  function removeSessionItem(key) {
-    delete memStore['sess_' + key];
-    try {
-      window.sessionStorage.removeItem(key);
-    } catch (e) {}
-  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
 
-  const defaultStocks = [
-    { item: 'Boiled Rice (പുഴുക്കലരി)', open: 0, used: 0, sales: 0, date: today },
-    { item: 'Raw Rice (പച്ചരി)', open: 0, used: 0, sales: 0, date: today },
-    { item: 'Matta (മട്ട അരി)', open: 0, used: 0, sales: 0, date: today },
-    { item: 'Kerosene (മണ്ണെണ്ണ)', open: 0, used: 0, sales: 0, date: today },
-    { item: 'Wheat (ഗോതമ്പ്)', open: 0, used: 0, sales: 0, date: today },
-    { item: 'Atta (ആട്ടപ്പൊടി)', open: 0, used: 0, sales: 0, date: today },
-    { item: 'Sugar (പഞ്ചസാര)', open: 0, used: 0, sales: 0, date: today }
-  ];
+const mem = {};
+const store = {
+  get(k, session) { try { return (session ? sessionStorage : localStorage).getItem(k); } catch (e) { return mem[k] || null; } },
+  set(k, v, session) { mem[k] = v; try { (session ? sessionStorage : localStorage).setItem(k, v); } catch (e) {} },
+  del(k, session) { delete mem[k]; try { (session ? sessionStorage : localStorage).removeItem(k); } catch (e) {} }
+};
 
-  let savedRaw = getStorageItem('ration_shop_v5');
-  let db = null;
-  if (savedRaw) {
-    try { db = JSON.parse(savedRaw); } catch (e) { db = null; }
+const ITEMS = ['Boiled Rice (പുഴുക്കലരി)', 'Raw Rice (പച്ചരി)', 'Matta (മട്ട അരി)', 'Kerosene (മണ്ണെണ്ണ)', 'Wheat (ഗോതമ്പ്)', 'Atta (ആട്ടപ്പൊടി)', 'Sugar (പഞ്ചസാര)'];
+const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxvADYAme9VoQCIM00gj7kC3rYEt-DsUFwrVg-Lb22-STT_XweRLhscfxFrGsKNiMGS3A/exec';
+const COLS = ['stocks', 'salesHistory', 'bills', 'kuris', 'credits', 'cashbook'];
+
+function freshDB() {
+  return {
+    stocks: ITEMS.map(item => ({ item, open: 0, used: 0, sales: 0, date: today() })),
+    salesHistory: [], bills: [], kuris: [], credits: [], cashbook: [],
+    sheetUrl: DEFAULT_URL, sheetSecret: '8089', keyHash: hash('8089')
+  };
+}
+
+function loadDB() {
+  let raw = store.get('ration_shop_v6'), old = false;
+  if (!raw) { raw = store.get('ration_shop_v5'); old = !!raw; }
+  let d = null;
+  try { d = raw ? JSON.parse(raw) : null; } catch (e) {}
+  if (!d || typeof d !== 'object') return freshDB();
+  return normalize(d, old);
+}
+
+function normalize(d, old) {
+  const base = freshDB();
+  COLS.forEach(c => { if (!Array.isArray(d[c])) d[c] = base[c]; });
+  ['salesHistory', 'bills', 'kuris', 'credits', 'cashbook'].forEach(c => d[c].forEach(r => { if (!r.id) r.id = uid(); }));
+  ITEMS.forEach(item => { if (!d.stocks.some(s => s.item === item)) d.stocks.push({ item, open: 0, used: 0, sales: 0, date: today() }); });
+  if (old && d.protectionKey) { d.keyHash = hash(String(d.protectionKey)); d.sheetSecret = String(d.protectionKey); }
+  d.keyHash = d.keyHash || base.keyHash;
+  d.sheetSecret = d.sheetSecret || '';
+  d.sheetUrl = d.sheetUrl === undefined ? DEFAULT_URL : d.sheetUrl;
+  delete d.protectionKey;
+  return d;
+}
+
+let db = loadDB();
+const persist = () => store.set('ration_shop_v6', JSON.stringify(db));
+persist();
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 2500);
+}
+function save() { persist(); render(); }
+
+/* ---------- lock ---------- */
+function showApp(on) {
+  $('lock').style.display = on ? 'none' : 'flex';
+  $('app').style.display = on ? 'block' : 'none';
+}
+$('unlock-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('unlock-input').value.trim();
+  if (hash(v) === db.keyHash) {
+    showApp(true); $('unlock-input').value = ''; $('lock-err').style.display = 'none';
+    store.set('ration_unlocked', '1', true);
+  } else { $('lock-err').style.display = 'block'; $('unlock-input').select(); }
+});
+function lockApp() { store.del('ration_unlocked', true); showApp(false); $('unlock-input').focus(); }
+function changeKey() {
+  const o = $('old-key').value.trim(), n = $('new-key').value.trim();
+  if (hash(o) !== db.keyHash) return alert('Current Protection Key is incorrect.');
+  if (n.length < 4) return alert('New key must be at least 4 characters.');
+  db.keyHash = hash(n); persist();
+  $('old-key').value = ''; $('new-key').value = '';
+  toast('Protection Key updated');
+}
+if (store.get('ration_unlocked', true) === '1') showApp(true);
+let storageOK = true;
+try { localStorage.setItem('rs_t', '1'); localStorage.removeItem('rs_t'); } catch (e) { storageOK = false; }
+if (!storageOK) $('store-warn').style.display = 'block';
+$('show-key').addEventListener('change', e => { $('unlock-input').type = e.target.checked ? 'text' : 'password'; });
+function forgotKey() {
+  if (!confirm('This erases ALL data saved on this device and resets the key to 8089. Continue?')) return;
+  store.del('ration_shop_v5'); store.del('ration_shop_v6');
+  db = freshDB(); persist();
+  $('sheet-url').value = db.sheetUrl; $('sheet-secret').value = db.sheetSecret;
+  $('lock-err').style.display = 'none'; render();
+  alert('Reset done. The key is now 8089.');
+}
+
+/* ---------- sync ---------- */
+function sync(module, date, title, details, val1, val2, diff) {
+  if (!db.sheetUrl) return;
+  fetch(db.sheetUrl, {
+    method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ secretKey: db.sheetSecret, module, date, title, details, val1, val2, diff })
+  }).catch(err => console.error('Sheet sync error:', err));
+}
+function saveSheet() {
+  db.sheetUrl = $('sheet-url').value.trim();
+  db.sheetSecret = $('sheet-secret').value;
+  save(); toast(db.sheetUrl ? 'Sheet settings saved' : 'Sync off (local only)');
+}
+function testSync() {
+  if (!db.sheetUrl) return alert('Enter and save a Web App URL first.');
+  sync('General', today(), 'Test row', 'Sent from dashboard', 0, 0, 0);
+  alert('Test row sent. Open your Google Sheet and look in the "General" tab. If nothing appears, check the URL, the secret, and that the web app access is "Anyone".');
+}
+
+/* ---------- entries ---------- */
+function saveStock() {
+  const item = $('stk-item').value, openV = $('stk-open').value;
+  const used = num('stk-used'), sales = num('stk-sales'), date = $('stk-date').value || today();
+  if (openV === '' && !used && !sales) return toast('Enter a value first');
+  const st = db.stocks.find(s => s.item === item);
+  if (openV !== '') st.open = parseFloat(openV) || 0;
+  st.used += used; st.sales += sales; st.date = date;
+  if (sales > 0) db.salesHistory.push({ id: uid(), item, sales, date });
+  sync('Stock_Sales', date, item, 'Opening: ' + st.open + ', Issued now: ' + used, st.open - st.used, sales, 0);
+  ['stk-open', 'stk-used', 'stk-sales'].forEach(i => $(i).value = '');
+  save(); toast('Stock updated');
+}
+function addBill() {
+  const item = $('bill-item').value, paidDate = $('bill-paid-date').value, arrDate = $('bill-arr-date').value;
+  const paid = num('bill-paid'), actual = num('bill-actual');
+  if (!paid && !actual) return toast('Enter paid or billed amount');
+  if (!paidDate || !arrDate) return toast('Enter both dates');
+  const diff = paid - actual;
+  db.bills.push({ id: uid(), item, paidDate, arrDate, paid, actual, diff });
+  sync('Bill_Comparison', paidDate, item, 'Arrived: ' + arrDate, paid, actual, diff);
+  ['bill-paid', 'bill-actual'].forEach(i => $(i).value = '');
+  save(); toast('Bill saved');
+}
+function addKuri() {
+  const name = $('kuri-name').value.trim(), date = $('kuri-date').value || today(), amt = num('kuri-amt'), note = $('kuri-note').value.trim();
+  if (!name || !amt) return toast('Enter name and amount');
+  db.kuris.push({ id: uid(), name, date, amt, note });
+  sync('Kuri_Payments', date, name, note, 0, amt, -amt);
+  $('kuri-amt').value = ''; $('kuri-note').value = '';
+  save(); toast('Kuri saved');
+}
+function addCredit() {
+  const name = $('cred-name').value.trim(), items = $('cred-items').value.trim(), amt = num('cred-amt'), date = $('cred-date').value || today();
+  if (!name || !amt) return toast('Enter name and amount');
+  db.credits.push({ id: uid(), name, items, amt, date });
+  sync('Customer_Credit', date, name, items, amt, 0, amt);
+  ['cred-name', 'cred-items', 'cred-amt'].forEach(i => $(i).value = '');
+  save(); toast('Credit added');
+}
+function addCashRow(type, date, desc, amt) {
+  db.cashbook.push({ id: uid(), type, date, desc, amt });
+  const inc = type === 'Income' ? amt : 0, exp = type === 'Expense' ? amt : 0;
+  sync('Daily_Cashbook', date, desc, type, inc, exp, inc - exp);
+}
+function addCash() {
+  const type = $('cb-type').value, date = $('cb-date').value || today(), desc = $('cb-desc').value.trim(), amt = num('cb-amt');
+  if (!desc || !amt) return toast('Enter description and amount');
+  addCashRow(type, date, desc, amt);
+  $('cb-desc').value = ''; $('cb-amt').value = ''; $('cb-filter').value = date;
+  save(); toast(type + ' recorded');
+}
+function partPay(id) {
+  const c = db.credits.find(x => x.id === id); if (!c) return;
+  const v = parseFloat(prompt('Amount paid by ' + c.name + ' (due ₹' + c.amt.toFixed(2) + '):'));
+  if (isNaN(v) || v <= 0) return;
+  const paid = Math.min(v, c.amt);
+  c.amt -= paid;
+  addCashRow('Income', today(), 'Credit repayment - ' + c.name, paid);
+  if (c.amt <= 0) db.credits = db.credits.filter(x => x.id !== id);
+  save(); toast('Payment added to income');
+}
+function fullPay(id) {
+  const c = db.credits.find(x => x.id === id); if (!c) return;
+  if (!confirm(c.name + ' has paid the full ₹' + c.amt.toFixed(2) + '? This adds it to income.')) return;
+  addCashRow('Income', today(), 'Credit repayment - ' + c.name, c.amt);
+  db.credits = db.credits.filter(x => x.id !== id);
+  save(); toast('Marked as paid');
+}
+function del(col, id) {
+  const r = db[col].find(x => x.id === id); if (!r) return;
+  if (!confirm('Delete this record permanently?')) return;
+  if (col === 'salesHistory') {
+    const st = db.stocks.find(s => s.item === r.item);
+    if (st) st.sales = Math.max(0, st.sales - r.sales);
   }
-  if (!db || typeof db !== 'object') {
-    db = {
-      stocks: defaultStocks,
-      salesHistory: [],
-      bills: [],
-      kuris: [],
-      credits: [],
-      cashbook: [],
-      sheetUrl: PERMANENT_SHEET_URL,
-      protectionKey: DEFAULT_KEY
-    };
-  }
+  db[col] = db[col].filter(x => x.id !== id);
+  sync('Deleted_Log', today(), col, JSON.stringify(r), 0, 0, 0);
+  save(); toast('Record deleted');
+}
 
-  db.protectionKey = String(db.protectionKey || DEFAULT_KEY).trim();
-  if (!db.sheetUrl) {
-    db.sheetUrl = PERMANENT_SHEET_URL;
-  }
-  setStorageItem('ration_shop_v5', JSON.stringify(db));
-
-  // PROTECTION KEY LOGIC
-  function unlockApp() {
-    const inputEl = document.getElementById('unlock-input');
-    const errorEl = document.getElementById('lock-error');
-    const entered = String(inputEl.value || '').trim();
-    const expected = String(db.protectionKey || DEFAULT_KEY).trim();
-
-    if (entered === expected) {
-      document.getElementById('lock-screen').style.display = 'none';
-      document.getElementById('app-content').style.display = 'block';
-      inputEl.value = '';
-      errorEl.style.display = 'none';
-      setSessionItem('ration_unlocked', 'true');
-    } else {
-      errorEl.style.display = 'block';
-      inputEl.select();
-    }
-  }
-
-  function lockApp() {
-    removeSessionItem('ration_unlocked');
-    document.getElementById('app-content').style.display = 'none';
-    document.getElementById('lock-screen').style.display = 'flex';
-    document.getElementById('unlock-input').focus();
-  }
-
-  function changeProtectionKey() {
-    const oldKey = String(document.getElementById('old-key').value || '').trim();
-    const newKey = String(document.getElementById('new-key').value || '').trim();
-
-    if (oldKey !== String(db.protectionKey)) {
-      alert('Current Protection Key is incorrect!');
-      return;
-    }
-    if (newKey.length < 4) {
-      alert('New Protection Key must be at least 4 characters.');
-      return;
-    }
-
-    db.protectionKey = newKey;
-    saveDB();
-    document.getElementById('old-key').value = '';
-    document.getElementById('new-key').value = '';
-    showToast('Protection Key updated!');
-  }
-
-  // Keep unlocked during active browser tab session if refreshed
-  if (getSessionItem('ration_unlocked') === 'true') {
-    document.getElementById('lock-screen').style.display = 'none';
-    document.getElementById('app-content').style.display = 'block';
-  }
-
-  ['stk-date', 'bill-paid-date', 'bill-arr-date', 'kuri-date', 'cred-date', 'cb-date', 'cb-filter-date'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.value = today;
+/* ---------- export / restore ---------- */
+function download(name, content, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function exportCSV() {
+  const rows = [['Module', 'Date', 'Name/Item', 'Details', 'Amount 1', 'Amount 2', 'Net/Diff']];
+  db.stocks.forEach(s => rows.push(['Stock', s.date, s.item, 'Open:' + s.open + '/Used:' + s.used, s.open - s.used, s.sales, 0]));
+  db.bills.forEach(b => rows.push(['Bill', b.paidDate, b.item, 'Arrived:' + b.arrDate, b.paid, b.actual, b.diff]));
+  db.kuris.forEach(k => rows.push(['Kuri', k.date, k.name, k.note, 0, k.amt, -k.amt]));
+  db.credits.forEach(c => rows.push(['Credit', c.date, c.name, c.items, c.amt, 0, c.amt]));
+  db.cashbook.forEach(c => {
+    const i = c.type === 'Income' ? c.amt : 0, e = c.type === 'Expense' ? c.amt : 0;
+    rows.push(['Cashbook', c.date, c.desc, c.type, i, e, i - e]);
   });
-  document.getElementById('filter-month').value = currentMonth;
+  const csv = rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  download('ration-shop-report-' + today() + '.csv', '\uFEFF' + csv, 'text/csv;charset=utf-8;');
+}
+function backupJSON() {
+  const copy = Object.assign({}, db); delete copy.keyHash; delete copy.sheetSecret;
+  download('ration-shop-backup-' + today() + '.json', JSON.stringify(copy, null, 2), 'application/json');
+  toast('Backup saved (key and secret not included)');
+}
+$('restore-file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!d || !Array.isArray(d.stocks)) throw new Error('bad file');
+      if (!confirm('Replace ALL current data with this backup?')) return;
+      d.keyHash = db.keyHash; d.sheetSecret = db.sheetSecret;
+      if (d.sheetUrl === undefined) d.sheetUrl = db.sheetUrl;
+      db = normalize(d, false); save(); toast('Backup restored');
+    } catch (err) { alert('This file is not a valid backup.'); }
+    e.target.value = '';
+  };
+  r.readAsText(f);
+});
 
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.innerText = msg;
-    t.style.display = 'block';
-    setTimeout(() => { t.style.display = 'none'; }, 2500);
-  }
+/* ---------- render ---------- */
+const rows = (arr, fn, cols) => arr.length ? arr.map(fn).join('') : '<tr><td colspan="' + cols + '" class="empty">No records yet</td></tr>';
+const delBtn = (col, id) => '<button type="button" class="d" onclick="del(\'' + col + '\',\'' + id + '\')">Delete</button>';
 
-  function saveDB() {
-    setStorageItem('ration_shop_v5', JSON.stringify(db));
-    render();
-  }
+function render() {
+  const month = $('f-month').value || today().slice(0, 7);
+  const fd = $('cb-filter').value;
 
-  function switchTab(tabId, btn) {
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById(tabId).classList.add('active');
-    btn.classList.add('active');
-  }
+  $('sync-badge').textContent = db.sheetUrl ? 'Sheet sync on' : 'Local only';
 
-  function sendToGoogleSheet(module, date, title, details, val1, val2, diff) {
-    const targetUrl = db.sheetUrl || PERMANENT_SHEET_URL;
-    if (!targetUrl) return;
-    fetch(targetUrl, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        secretKey: db.protectionKey,
-        module,
-        date,
-        title,
-        details,
-        val1,
-        val2,
-        diff
-      })
-    }).catch(err => console.error('Sheet sync error:', err));
-  }
+  $('stock-tb').innerHTML = db.stocks.map(s => {
+    const rem = s.open - s.used;
+    return '<tr><td><strong>' + esc(s.item) + '</strong></td><td>' + s.open + '</td><td>' + s.used +
+      '</td><td><span class="b ' + (rem <= 20 ? 'b-w' : 'b-ok') + '">' + rem + '</span></td><td>' + money(s.sales) + '</td><td>' + esc(s.date) + '</td></tr>';
+  }).join('');
 
-  function saveStockEntry() {
-    const item = document.getElementById('stk-item').value;
-    const open = parseFloat(document.getElementById('stk-open').value) || 0;
-    const used = parseFloat(document.getElementById('stk-used').value) || 0;
-    const sales = parseFloat(document.getElementById('stk-sales').value) || 0;
-    const date = document.getElementById('stk-date').value || today;
+  const sh = db.salesHistory.slice().sort((a, b) => String(b.date).localeCompare(a.date));
+  $('sales-tb').innerHTML = rows(sh, r => '<tr><td>' + esc(r.date) + '</td><td>' + esc(r.item) + '</td><td>' + money(r.sales) + '</td><td>' + delBtn('salesHistory', r.id) + '</td></tr>', 4);
 
-    const idx = db.stocks.findIndex(s => s.item === item);
-    if (idx !== -1) {
-      db.stocks[idx] = { item, open, used, sales, date };
-    }
-    if (sales > 0) {
-      db.salesHistory.push({ item, sales, date });
-    }
+  $('bill-tb').innerHTML = rows(db.bills, b => '<tr><td>' + esc(b.item) + '</td><td>' + esc(b.paidDate) + '</td><td>' + esc(b.arrDate) + '</td><td>' + money(b.paid) +
+    '</td><td>' + money(b.actual) + '</td><td><span class="b ' + (b.diff === 0 ? 'b-ok' : 'b-w') + '">' + signed(b.diff) + '</span></td><td>' + delBtn('bills', b.id) + '</td></tr>', 7);
 
-    sendToGoogleSheet('Stock_Sales', date, item, `Open: ${open}, Used: ${used}`, open - used, sales, 0);
-    saveDB();
-    showToast('Stock & sales updated!');
-  }
+  $('kuri-tb').innerHTML = rows(db.kuris, k => '<tr><td><strong>' + esc(k.name) + '</strong></td><td>' + esc(k.date) + '</td><td>' + money(k.amt) + '</td><td>' + esc(k.note || '-') + '</td><td>' + delBtn('kuris', k.id) + '</td></tr>', 5);
 
-  function addBillEntry() {
-    const item = document.getElementById('bill-item').value;
-    const paidDate = document.getElementById('bill-paid-date').value;
-    const arrDate = document.getElementById('bill-arr-date').value;
-    const paid = parseFloat(document.getElementById('bill-paid-amt').value) || 0;
-    const actual = parseFloat(document.getElementById('bill-actual-amt').value) || 0;
-    if (!paid && !actual) return;
+  $('credit-tb').innerHTML = rows(db.credits, c => '<tr><td><strong>' + esc(c.name) + '</strong></td><td>' + esc(c.items || '-') + '</td><td>' + esc(c.date) +
+    '</td><td><span class="b b-a">' + money(c.amt) + '</span></td><td style="display:flex;gap:6px"><button type="button" class="d" style="color:var(--tx);background:var(--sh);border-color:var(--bd)" onclick="partPay(\'' + c.id + '\')">Part pay</button><button type="button" class="ok" onclick="fullPay(\'' + c.id + '\')">Full paid</button></td></tr>', 5);
 
-    const diff = paid - actual;
-    db.bills.push({ item, paidDate, arrDate, paid, actual, diff });
-    sendToGoogleSheet('Bill_Comparison', paidDate, item, `Arrived: ${arrDate}`, paid, actual, diff);
-    saveDB();
-    showToast('Bill comparison saved!');
-  }
+  const shown = fd ? db.cashbook.filter(x => x.date === fd) : db.cashbook;
+  $('cash-tb').innerHTML = rows(shown, x => '<tr><td>' + esc(x.date) + '</td><td><span class="b ' + (x.type === 'Income' ? 'b-ok' : 'b-w') + '">' + (x.type === 'Income' ? 'Income (വരവ്)' : 'Expense (ചെലവ്)') +
+    '</span></td><td>' + esc(x.desc) + '</td><td style="color:var(--gr)">' + (x.type === 'Income' ? money(x.amt) : '-') + '</td><td style="color:var(--rd)">' + (x.type === 'Expense' ? money(x.amt) : '-') + '</td><td>' + delBtn('cashbook', x.id) + '</td></tr>', 6);
 
-  function addKuriEntry() {
-    const name = document.getElementById('kuri-name').value.trim();
-    const date = document.getElementById('kuri-date').value;
-    const amt = parseFloat(document.getElementById('kuri-amt').value) || 0;
-    const note = document.getElementById('kuri-note').value.trim();
-    if (!name || !amt) return;
+  const sum = (arr, t) => arr.filter(x => x.type === t).reduce((s, x) => s + x.amt, 0);
+  const di = sum(shown, 'Income'), de = sum(shown, 'Expense'), allNet = sum(db.cashbook, 'Income') - sum(db.cashbook, 'Expense');
+  const colorNet = (el, n) => { el.textContent = signed(n); el.style.color = n >= 0 ? 'var(--gr)' : 'var(--rd)'; };
+  $('c-inc').textContent = money(di); $('c-exp').textContent = money(de);
+  colorNet($('c-net'), di - de); colorNet($('c-all'), allNet); colorNet($('k-net'), allNet);
 
-    db.kuris.push({ name, date, amt, note });
-    sendToGoogleSheet('Kuri_Payments', date, name, note, 0, amt, -amt);
-    document.getElementById('kuri-amt').value = '';
-    saveDB();
-    showToast('Kuri entry saved!');
-  }
+  // Monthly sales come only from sales history, so nothing is double counted
+  const totals = {};
+  db.salesHistory.forEach(e => { const m = String(e.date || '').slice(0, 7); if (m) totals[m] = (totals[m] || 0) + e.sales; });
+  if (!(month in totals)) totals[month] = 0;
+  const ms = Object.keys(totals).sort(), mx = Math.max(...Object.values(totals), 1);
+  $('chart').innerHTML = ms.map(m => '<div class="bar"><span>' + esc(m) + '</span><div class="bt"><div class="bf" style="width:' + Math.round(totals[m] / mx * 100) + '%"></div></div><strong>₹' + totals[m].toFixed(0) + '</strong></div>').join('');
 
-  function addCreditEntry() {
-    const name = document.getElementById('cred-name').value.trim();
-    const items = document.getElementById('cred-items').value.trim();
-    const amt = parseFloat(document.getElementById('cred-amt').value) || 0;
-    const date = document.getElementById('cred-date').value;
-    if (!name || !amt) return;
+  const diff = db.bills.reduce((s, b) => s + b.diff, 0);
+  $('k-sales').textContent = money(totals[month]);
+  $('k-credit').textContent = money(db.credits.reduce((s, c) => s + c.amt, 0));
+  $('k-diff').textContent = signed(diff);
+  $('k-diff').style.color = diff === 0 ? 'var(--gr)' : 'var(--rd)';
+}
 
-    db.credits.push({ name, items, amt, date });
-    sendToGoogleSheet('Customer_Credit', date, name, items, amt, 0, amt);
-    document.getElementById('cred-name').value = '';
-    document.getElementById('cred-amt').value = '';
-    saveDB();
-    showToast('Credit added to ledger!');
-  }
-
-  function partialPayCredit(index) {
-    const paidStr = prompt(`Enter amount paid by ${db.credits[index].name} (Current due: ₹${db.credits[index].amt}):`);
-    if (!paidStr) return;
-    const paid = parseFloat(paidStr);
-    if (isNaN(paid) || paid <= 0) return;
-
-    db.credits[index].amt = Math.max(0, db.credits[index].amt - paid);
-    db.cashbook.push({
-      type: 'Income',
-      date: today,
-      desc: `Credit Repayment - ${db.credits[index].name}`,
-      amt: paid
-    });
-    sendToGoogleSheet('Daily_Cashbook', today, `Credit Repayment - ${db.credits[index].name}`, 'Income', paid, 0, paid);
-
-    if (db.credits[index].amt === 0) {
-      db.credits.splice(index, 1);
-    }
-    saveDB();
-    showToast('Payment recorded & added to Daily Income!');
-  }
-
-  function addCashbookEntry() {
-    const type = document.getElementById('cb-type').value;
-    const date = document.getElementById('cb-date').value || today;
-    const desc = document.getElementById('cb-desc').value.trim();
-    const amt = parseFloat(document.getElementById('cb-amt').value) || 0;
-    if (!desc || !amt) return;
-
-    db.cashbook.push({ type, date, desc, amt });
-    const inc = type === 'Income' ? amt : 0;
-    const exp = type === 'Expense' ? amt : 0;
-    sendToGoogleSheet('Daily_Cashbook', date, desc, type, inc, exp, inc - exp);
-
-    document.getElementById('cb-desc').value = '';
-    document.getElementById('cb-amt').value = '';
-    document.getElementById('cb-filter-date').value = date;
-    saveDB();
-    showToast(`${type} recorded!`);
-  }
-
-  function removeRecord(collection, index) {
-    db[collection].splice(index, 1);
-    saveDB();
-    showToast('Record removed');
-  }
-
-  function saveSheetUrl() {
-    const val = document.getElementById('sheet-url').value.trim();
-    db.sheetUrl = val || PERMANENT_SHEET_URL;
-    saveDB();
-    showToast('Google Sheet URL saved!');
-  }
-
-  function resetDefaultSheetUrl() {
-    db.sheetUrl = PERMANENT_SHEET_URL;
-    saveDB();
-    showToast('Permanent Google Sheet URL restored!');
-  }
-
-  function testSheetSync() {
-    const targetUrl = db.sheetUrl || PERMANENT_SHEET_URL;
-    alert('Google Sheets Sync is ACTIVE and permanently connected to:\n' + targetUrl);
-  }
-
-  function exportCSV() {
-    let rows = [['Module', 'Date', 'Name/Item', 'Details', 'Amount 1 (Income/Paid)', 'Amount 2 (Expense/Billed)', 'Net/Diff']];
-    db.stocks.forEach(s => rows.push(['Stock', s.date, s.item, `Open:${s.open}/Used:${s.used}`, s.open - s.used, s.sales, 0]));
-    db.bills.forEach(b => rows.push(['BillCompare', b.paidDate, b.item, `Arrived:${b.arrDate}`, b.paid, b.actual, b.diff]));
-    db.kuris.forEach(k => rows.push(['Kuri', k.date, k.name, k.note, 0, k.amt, -k.amt]));
-    db.credits.forEach(c => rows.push(['Credit', c.date, c.name, c.items, c.amt, 0, c.amt]));
-    db.cashbook.forEach(cb => {
-      const inc = cb.type === 'Income' ? cb.amt : 0;
-      const exp = cb.type === 'Expense' ? cb.amt : 0;
-      rows.push(['DailyCashbook', cb.date, cb.desc, cb.type, inc, exp, inc - exp]);
-    });
-
-    const csvContent = rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `ration-shop-report-${today}.csv`;
-    link.click();
-  }
-
-  function backupJSON() {
-    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `ration-shop-backup-${today}.json`;
-    link.click();
-  }
-
-  function render() {
-    document.getElementById('sheet-url').value = db.sheetUrl || PERMANENT_SHEET_URL;
-    document.getElementById('sync-badge').innerText = (db.sheetUrl || PERMANENT_SHEET_URL) ? 'Connected' : 'Local';
-
-    const selectedMonth = document.getElementById('filter-month').value || currentMonth;
-    const filterDate = document.getElementById('cb-filter-date').value;
-
-    // 1. Stock Table
-    document.getElementById('stock-tbody').innerHTML = db.stocks.map(s => {
-      const rem = s.open - s.used;
-      return `
-        <tr>
-          <td><strong>${s.item}</strong></td>
-          <td>${s.open}</td>
-          <td>${s.used}</td>
-          <td><span class="badge ${rem <= 20 ? 'badge-warn' : 'badge-ok'}">${rem}</span></td>
-          <td>₹${s.sales.toFixed(2)}</td>
-          <td>${s.date}</td>
-        </tr>`;
-    }).join('');
-
-    // 2. Bills Table
-    document.getElementById('bill-tbody').innerHTML = db.bills.map((b, i) => `
-      <tr>
-        <td>${b.item}</td>
-        <td>${b.paidDate}</td>
-        <td>${b.arrDate}</td>
-        <td>₹${b.paid.toFixed(2)}</td>
-        <td>₹${b.actual.toFixed(2)}</td>
-        <td><span class="badge ${b.diff === 0 ? 'badge-ok' : 'badge-warn'}">${b.diff >= 0 ? '+' : ''}₹${b.diff.toFixed(2)}</span></td>
-        <td><button type="button" class="danger" onclick="removeRecord('bills', ${i})">Delete</button></td>
-      </tr>`).join('');
-
-    // 3. Kuri Table
-    document.getElementById('kuri-tbody').innerHTML = db.kuris.map((k, i) => `
-      <tr>
-        <td><strong>${k.name}</strong></td>
-        <td>${k.date}</td>
-        <td>₹${k.amt.toFixed(2)}</td>
-        <td>${k.note || '-'}</td>
-        <td><button type="button" class="danger" onclick="removeRecord('kuris', ${i})">Delete</button></td>
-      </tr>`).join('');
-
-    // 4. Credit Table
-    document.getElementById('credit-tbody').innerHTML = db.credits.map((c, i) => `
-      <tr>
-        <td><strong>${c.name}</strong></td>
-        <td>${c.items || '-'}</td>
-        <td>${c.date}</td>
-        <td><span class="badge badge-amber">₹${c.amt.toFixed(2)}</span></td>
-        <td style="display:flex; gap:6px;">
-          <button type="button" onclick="partialPayCredit(${i})" style="padding:5px 9px; font-size:0.8rem;">Part Pay</button>
-          <button type="button" class="success" onclick="removeRecord('credits', ${i})">Full Paid</button>
-        </td>
-      </tr>`).join('');
-
-    // 5. Daily Income & Expenses Table + Calculations
-    const filteredCashbook = filterDate
-      ? db.cashbook.map((item, idx) => ({ ...item, idx })).filter(item => item.date === filterDate)
-      : db.cashbook.map((item, idx) => ({ ...item, idx }));
-
-    document.getElementById('cashbook-tbody').innerHTML = filteredCashbook.map(item => `
-      <tr>
-        <td>${item.date}</td>
-        <td><span class="badge ${item.type === 'Income' ? 'badge-ok' : 'badge-warn'}">${item.type === 'Income' ? 'Income (വരവ്)' : 'Expense (ചെലവ്)'}</span></td>
-        <td>${item.desc}</td>
-        <td style="color:var(--green); font-weight:600;">${item.type === 'Income' ? '₹' + item.amt.toFixed(2) : '-'}</td>
-        <td style="color:var(--red); font-weight:600;">${item.type === 'Expense' ? '₹' + item.amt.toFixed(2) : '-'}</td>
-        <td><button type="button" class="danger" onclick="removeRecord('cashbook', ${item.idx})">Delete</button></td>
-      </tr>`).join('');
-
-    const dayIncome = filteredCashbook.filter(x => x.type === 'Income').reduce((s, x) => s + x.amt, 0);
-    const dayExpense = filteredCashbook.filter(x => x.type === 'Expense').reduce((s, x) => s + x.amt, 0);
-    const dayNet = dayIncome - dayExpense;
-
-    const allIncome = db.cashbook.filter(x => x.type === 'Income').reduce((s, x) => s + x.amt, 0);
-    const allExpense = db.cashbook.filter(x => x.type === 'Expense').reduce((s, x) => s + x.amt, 0);
-    const allNet = allIncome - allExpense;
-
-    document.getElementById('cb-day-income').innerText = `₹${dayIncome.toFixed(2)}`;
-    document.getElementById('cb-day-expense').innerText = `₹${dayExpense.toFixed(2)}`;
-    const dayNetEl = document.getElementById('cb-day-net');
-    dayNetEl.innerText = `${dayNet >= 0 ? '+' : ''}₹${dayNet.toFixed(2)}`;
-    dayNetEl.style.color = dayNet >= 0 ? 'var(--green)' : 'var(--red)';
-
-    const totalNetEl = document.getElementById('cb-total-net');
-    totalNetEl.innerText = `${allNet >= 0 ? '+' : ''}₹${allNet.toFixed(2)}`;
-    totalNetEl.style.color = allNet >= 0 ? 'var(--green)' : 'var(--red)';
-
-    // Monthly Sales Chart
-    const monthlyTotals = {};
-    db.salesHistory.forEach(entry => {
-      const m = entry.date.slice(0, 7);
-      monthlyTotals[m] = (monthlyTotals[m] || 0) + entry.sales;
-    });
-    if (!monthlyTotals[selectedMonth]) {
-      monthlyTotals[selectedMonth] = db.stocks
-        .filter(s => s.date.startsWith(selectedMonth))
-        .reduce((sum, s) => sum + s.sales, 0);
-    }
-
-    const months = Object.keys(monthlyTotals).sort();
-    const maxSale = Math.max(...Object.values(monthlyTotals), 1);
-    document.getElementById('monthly-chart').innerHTML = months.map(m => {
-      const val = monthlyTotals[m];
-      const pct = Math.round((val / maxSale) * 100);
-      return `
-        <div class="bar-row">
-          <span>${m}</span>
-          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
-          <strong>₹${val.toFixed(0)}</strong>
-        </div>`;
-    }).join('');
-
-    // Top Overview KPI Cards
-    const monthSales = monthlyTotals[selectedMonth] || 0;
-    const totalCredit = db.credits.reduce((sum, c) => sum + c.amt, 0);
-    const totalDiff = db.bills.reduce((sum, b) => sum + b.diff, 0);
-
-    document.getElementById('kpi-sales').innerText = `₹${monthSales.toFixed(2)}`;
-    const kpiNetEl = document.getElementById('kpi-net-cash');
-    kpiNetEl.innerText = `${allNet >= 0 ? '+' : ''}₹${allNet.toFixed(2)}`;
-    kpiNetEl.style.color = allNet >= 0 ? 'var(--green)' : 'var(--red)';
-
-    document.getElementById('kpi-credit').innerText = `₹${totalCredit.toFixed(2)}`;
-    const diffEl = document.getElementById('kpi-diff');
-    diffEl.innerText = `${totalDiff >= 0 ? '+' : ''}₹${totalDiff.toFixed(2)}`;
-    diffEl.style.color = totalDiff === 0 ? 'var(--green)' : 'var(--red)';
-  }
-
-  render();
+/* ---------- init ---------- */
+document.querySelectorAll('.items').forEach(sel => sel.innerHTML = ITEMS.map(i => '<option value="' + esc(i) + '">' + esc(i) + '</option>').join(''));
+document.querySelectorAll('.today').forEach(el => el.value = today());
+$('f-month').value = today().slice(0, 7);
+$('f-month').addEventListener('change', render);
+$('cb-filter').addEventListener('change', render);
+$('sheet-url').value = db.sheetUrl; $('sheet-secret').value = db.sheetSecret;
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('.tab'); if (!b) return;
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  $(b.dataset.t).classList.add('on'); b.classList.add('on');
+});
+render();
 </script>
 </body>
 </html>
