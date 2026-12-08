@@ -35,14 +35,12 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
-        
-      - name: Wait for artifact listing
-         run: |
-           sleep 10
-          # Upload entire repository
         with:
+          # Upload entire repository
           path: '.'
-          
+      - name: Wait for artifact listing
+        run: |
+          sleep 10
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
